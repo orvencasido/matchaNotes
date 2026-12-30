@@ -48,7 +48,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
   const [category, setCategory] = useState(note.category || 'General')
   const [tags, setTags] = useState<string[]>(note.tags || [])
   const [tagInput, setTagInput] = useState('')
-  const [viewMode, setViewMode] = useState<'write' | 'preview'>('write')
+  const [viewMode, setViewMode] = useState<'write' | 'preview'>('preview')
   const [copied, setCopied] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
@@ -457,40 +457,48 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
 
         {/* Editor Toolbar */}
         <div className="flex items-center justify-between border-y border-[#E4E3DC] py-1.5 select-none text-[#5C6861]">
-          {/* Quick Markdown Inserts */}
+          {/* Quick Markdown Inserts (active in Write mode) + Attach Image */}
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => insertFormatting('- [ ] ')}
-              title="Add checklist item (- [ ])"
-              className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
-            >
-              <CheckSquare className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => insertFormatting('## ')}
-              title="Heading 2 (##)"
-              className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
-            >
-              <Heading className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => insertFormatting('**', '**')}
-              title="Bold (**text**)"
-              className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
-            >
-              <Bold className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => insertFormatting('- ')}
-              title="Bullet list (-)"
-              className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
+            {viewMode === 'write' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => insertFormatting('- [ ] ')}
+                  title="Add checklist item (- [ ])"
+                  className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
+                >
+                  <CheckSquare className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertFormatting('## ')}
+                  title="Heading 2 (##)"
+                  className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
+                >
+                  <Heading className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertFormatting('**', '**')}
+                  title="Bold (**text**)"
+                  className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
+                >
+                  <Bold className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertFormatting('- ')}
+                  title="Bullet list (-)"
+                  className="p-1.5 rounded hover:bg-[#F4F3EE] hover:text-[#19221C] transition cursor-pointer"
+                >
+                  <List className="w-3.5 h-3.5" />
+                </button>
+              </>
+            ) : (
+              <span className="text-[11px] text-[#8A968F] px-1">
+                Preview mode
+              </span>
+            )}
 
             {/* Hidden file input */}
             <input
@@ -517,20 +525,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
             </button>
           </div>
 
-          {/* Edit / Preview Toggle */}
+          {/* Preview / Write Toggle */}
           <div className="flex items-center gap-1 bg-[#F4F3EE] p-0.5 rounded-lg border border-[#E4E3DC]">
-            <button
-              type="button"
-              onClick={() => setViewMode('write')}
-              className={`px-2 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
-                viewMode === 'write'
-                  ? 'bg-[#FBFBF9] text-[#19221C] shadow-xs'
-                  : 'text-[#5C6861] hover:text-[#19221C]'
-              }`}
-            >
-              <Edit3 className="w-3 h-3" />
-              <span>Write</span>
-            </button>
             <button
               type="button"
               onClick={() => setViewMode('preview')}
@@ -542,6 +538,18 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
             >
               <Eye className="w-3 h-3" />
               <span>Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('write')}
+              className={`px-2 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
+                viewMode === 'write'
+                  ? 'bg-[#FBFBF9] text-[#19221C] shadow-xs'
+                  : 'text-[#5C6861] hover:text-[#19221C]'
+              }`}
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>Write</span>
             </button>
           </div>
         </div>

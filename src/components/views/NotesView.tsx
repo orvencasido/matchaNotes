@@ -29,6 +29,7 @@ import {
 import { useNotes } from '@/hooks/useNotes'
 import { useUI } from '@/hooks/useUI'
 import { NoteEditor } from '@/components/notes/NoteEditor'
+import { MarkdownRenderer } from '@/components/notes/MarkdownRenderer'
 import type { Note } from '@/types'
 
 // Format date nicely
@@ -55,13 +56,11 @@ const formatDate = (isoString: string): string => {
 interface SortableNoteCardProps {
   note: Note
   onSelect: (note: Note) => void
-  getCleanPreview: (content: string) => string
 }
 
 const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
   note,
   onSelect,
-  getCleanPreview,
 }) => {
   const {
     attributes,
@@ -76,8 +75,6 @@ const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
     transform: CSS.Transform.toString(transform),
     transition,
   }
-
-  const preview = getCleanPreview(note.content)
 
   return (
     <div
@@ -97,7 +94,7 @@ const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
             onSelect(note)
           }
         }}
-        className={`h-full min-h-[148px] w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-150 cursor-pointer flex flex-col justify-between active:scale-[0.99] ${
+        className={`h-full min-h-[156px] w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-150 cursor-pointer flex flex-col justify-between active:scale-[0.99] ${
           isDragging
             ? 'border-[#2D4739]/40 bg-[#F4F3EE] shadow-lg ring-1 ring-[#2D4739]/25'
             : note.is_pinned
@@ -106,7 +103,7 @@ const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
         }`}
       >
         {/* Top: Title, Pin & Drag Handle */}
-        <div>
+        <div className="min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold text-sm sm:text-[15px] text-[#19221C] group-hover:text-[#2D4739] leading-snug line-clamp-2 transition-colors">
               {note.title || 'Untitled Note'}
@@ -134,10 +131,10 @@ const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
             </div>
           </div>
 
-          {/* Subtle Content Preview */}
-          <p className="text-xs text-[#5C6861] line-clamp-2 leading-relaxed mt-2 font-sans">
-            {preview}
-          </p>
+          {/* Rendered Markdown Preview */}
+          <div className="mt-2 max-h-[4.25rem] overflow-hidden pointer-events-none select-none">
+            <MarkdownRenderer content={note.content} compact />
+          </div>
         </div>
 
         {/* Footer: Updated Time, Tags & Category */}
@@ -211,21 +208,6 @@ export const NotesView: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   )
-
-  // Clean note content preview (strip markdown symbols)
-  const getCleanPreview = useCallback((content: string): string => {
-    if (!content) return 'No additional text'
-    const cleaned = content
-      .replace(/^#+\s+/gm, '') // Remove heading markers
-      .replace(/^[-*]\s*\[[ xX]\]\s*/gm, '') // Remove checkbox markers
-      .replace(/^[-*]\s+/gm, '') // Remove list markers
-      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '') // Remove images
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1') // Flatten links
-      .replace(/[*_`#]/g, '') // Remove styling chars
-      .replace(/\n+/g, ' ') // Flatten newlines
-      .trim()
-    return cleaned || 'No additional text'
-  }, [])
 
   // Filter notes based on searchQuery and activeFilter
   const filteredNotes = useMemo(() => {
@@ -432,7 +414,6 @@ export const NotesView: React.FC = () => {
                   key={note.id}
                   note={note}
                   onSelect={handleSelectNote}
-                  getCleanPreview={getCleanPreview}
                 />
               ))}
             </div>
