@@ -2,6 +2,7 @@ import React from 'react'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { MobileNav } from './MobileNav'
+import { SyncStatusBar } from './SyncStatusBar'
 import { useUI } from '@/hooks/useUI'
 
 interface AppLayoutProps {
@@ -19,6 +20,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
       {/* Main Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
+        {/* Subtle offline / syncing bar (hidden when online & synced) */}
+        <SyncStatusBar />
+
         {/* Header scoped exclusively to Notes grid view (hidden when a note is expanded full-screen) */}
         {isNotesView && !isNoteFullscreen && <Header />}
 

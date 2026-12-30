@@ -257,6 +257,13 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
             Saved
           </span>
         )
+      case 'offline':
+        return (
+          <span className="flex items-center gap-1.5 text-[11px] text-[#5C6861] font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            Offline
+          </span>
+        )
       case 'error':
         return (
           <span className="flex items-center gap-1.5 text-[11px] text-rose-600 font-mono">

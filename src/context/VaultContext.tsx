@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { arrayMove } from '@dnd-kit/sortable'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
+import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import {
   generateSalt,
   deriveMasterKey,
@@ -9,10 +10,23 @@ import {
   encryptVaultPayload,
   decryptVaultPayload,
 } from '@/lib/crypto'
+import {
+  getCachedVaultConfig,
+  putCachedVaultConfig,
+  getCachedVaultItems,
+  putCachedVaultItem,
+  deleteCachedVaultItem,
+  replaceCachedVaultItems,
+  enqueueUpsert,
+  enqueueDelete,
+  getSyncQueue,
+} from '@/lib/offlineDb'
+import { flushSyncQueue, isNetworkError } from '@/lib/syncEngine'
 import type {
   DecryptedVaultItem,
   DecryptedVaultPayload,
   VaultCategory,
+  VaultItem,
   CreateVaultItemInput,
   UpdateVaultItemInput,
 } from '@/types'
@@ -20,12 +34,17 @@ import { VaultContext } from './vault-context-def'
 
 const IDLE_LOCK_MS = 3 * 60 * 1000 // 3 minutes
 
-export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { user } = useAuth()
+  const { isOnline } = useNetworkStatus()
 
-  // In-memory master key: NEVER written to localStorage/sessionStorage
+  // In-memory master key: NEVER written to localStorage/sessionStorage/IndexedDB
   const masterKeyRef = useRef<CryptoKey | null>(null)
-  const vaultConfigRef = useRef<{ salt: string; verifier_hash: string } | null>(null)
+  const vaultConfigRef = useRef<{ salt: string; verifier_hash: string } | null>(
+    null
+  )
   const idleTimerRef = useRef<number | null>(null)
   const lastActivityRef = useRef<number>(0)
 
@@ -64,7 +83,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [])
 
-  // Check if vault_config exists for current user
+  // Check if vault_config exists for current user (with offline cache fallback)
   const checkVaultConfig = useCallback(async () => {
     if (!user) {
       setIsConfigured(null)
@@ -74,76 +93,58 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     try {
       setIsLoading(true)
+      const cachedCfg = await getCachedVaultConfig(user.id)
+      if (cachedCfg) {
+        vaultConfigRef.current = {
+          salt: cachedCfg.salt,
+          verifier_hash: cachedCfg.verifier_hash,
+        }
+        setIsConfigured(true)
+      }
+
+      if (!isOnline) {
+        if (!cachedCfg) setIsConfigured(false)
+        return
+      }
+
       const { data, error: fetchErr } = await supabase
         .from('vault_config')
-        .select('salt, verifier_hash')
+        .select('user_id, salt, verifier_hash, created_at')
         .eq('user_id', user.id)
         .maybeSingle()
 
       if (fetchErr) {
-        console.error('Error fetching vault config:', fetchErr)
-        setIsConfigured(false)
+        if (!cachedCfg) setIsConfigured(false)
       } else if (data) {
-        vaultConfigRef.current = data
+        vaultConfigRef.current = {
+          salt: data.salt,
+          verifier_hash: data.verifier_hash,
+        }
+        await putCachedVaultConfig(data)
         setIsConfigured(true)
-      } else {
+      } else if (!cachedCfg) {
         vaultConfigRef.current = null
         setIsConfigured(false)
       }
-    } catch (err) {
-      console.error('Check vault config exception:', err)
-      setIsConfigured(false)
+    } catch {
+      const cachedCfg = await getCachedVaultConfig(user.id)
+      setIsConfigured(Boolean(cachedCfg))
     } finally {
       setIsLoading(false)
     }
-  }, [user, lockVault])
+  }, [user, isOnline, lockVault])
 
-  // Initial check on user change
   useEffect(() => {
-    let ignore = false
-
-    const checkInitialConfig = async () => {
-      if (!user) {
-        if (!ignore) {
-          setIsConfigured(null)
-          lockVault()
-        }
-        return
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        void checkVaultConfig()
       }
-
-      try {
-        const { data, error: fetchErr } = await supabase
-          .from('vault_config')
-          .select('salt, verifier_hash')
-          .eq('user_id', user.id)
-          .maybeSingle()
-
-        if (ignore) return
-
-        if (fetchErr) {
-          console.error('Error fetching vault config:', fetchErr)
-          setIsConfigured(false)
-        } else if (data) {
-          vaultConfigRef.current = data
-          setIsConfigured(true)
-        } else {
-          vaultConfigRef.current = null
-          setIsConfigured(false)
-        }
-      } catch (err) {
-        if (!ignore) {
-          console.error('Check vault config exception:', err)
-          setIsConfigured(false)
-        }
-      }
-    }
-
-    checkInitialConfig()
-
+    })
     return () => {
-      ignore = true
+      cancelled = true
     }
-  }, [user, lockVault])
+  }, [checkVaultConfig])
 
   // Setup PIN for first-time user
   const setupPin = useCallback(
@@ -153,7 +154,11 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false
       }
       if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-        setError('PIN must be exactly 6 numeric digits')
+        setError('PIN must be 6 digits')
+        return false
+      }
+      if (!isOnline) {
+        setError('Connect to the internet once to set up your Vault PIN')
         return false
       }
 
@@ -163,22 +168,24 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         const salt = generateSalt()
         const verifierHash = await generateVerifierHash(pin, salt)
+        const now = new Date().toISOString()
 
-        const { error: upsertErr } = await supabase
-          .from('vault_config')
-          .upsert({
-            user_id: user.id,
-            salt,
-            verifier_hash: verifierHash,
-          })
+        const { error: upsertErr } = await supabase.from('vault_config').upsert({
+          user_id: user.id,
+          salt,
+          verifier_hash: verifierHash,
+        })
 
-        if (upsertErr) {
-          throw upsertErr
-        }
+        if (upsertErr) throw upsertErr
 
         vaultConfigRef.current = { salt, verifier_hash: verifierHash }
+        await putCachedVaultConfig({
+          user_id: user.id,
+          salt,
+          verifier_hash: verifierHash,
+          created_at: now,
+        })
 
-        // Derive in-memory master key
         const key = await deriveMasterKey(pin, salt)
         masterKeyRef.current = key
 
@@ -187,72 +194,113 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setItems([])
         return true
       } catch (err: unknown) {
-        console.error('Setup PIN error:', err)
-        setError(err instanceof Error ? err.message : 'Failed to configure vault')
+        setError(
+          err instanceof Error ? err.message : 'Failed to configure vault'
+        )
         return false
       } finally {
         setIsLoading(false)
       }
     },
-    [user]
+    [user, isOnline]
   )
 
-  // Decrypt items helper
+  const decryptRows = async (
+    rows: VaultItem[],
+    key: CryptoKey
+  ): Promise<DecryptedVaultItem[]> => {
+    const decrypted: DecryptedVaultItem[] = []
+    for (const row of rows) {
+      try {
+        const payload = await decryptVaultPayload<DecryptedVaultPayload>(
+          row.encrypted_payload,
+          row.iv,
+          key
+        )
+        decrypted.push({
+          id: row.id,
+          userId: row.user_id,
+          title: row.title,
+          category: (row.category || 'Account') as VaultCategory,
+          payload,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+          sort_order: row.sort_order,
+        })
+      } catch {
+        decrypted.push({
+          id: row.id,
+          userId: row.user_id,
+          title: row.title,
+          category: (row.category || 'Account') as VaultCategory,
+          payload: { notes: '[Decryption error]' },
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+          sort_order: row.sort_order,
+        })
+      }
+    }
+    return sortVaultItems(decrypted)
+  }
+
+  // Decrypt items helper (offline-first with cloud sync)
   const decryptAllItems = useCallback(
     async (key: CryptoKey): Promise<DecryptedVaultItem[]> => {
       if (!user) return []
 
-      const { data, error: fetchErr } = await supabase
-        .from('vault_items')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('sort_order', { ascending: true, nullsFirst: false })
-        .order('updated_at', { ascending: false })
+      const cachedRows = await getCachedVaultItems(user.id)
 
-      if (fetchErr || !data) {
-        console.error('Fetch vault_items error:', fetchErr)
-        return []
+      if (!isOnline) {
+        return decryptRows(cachedRows, key)
       }
 
-      const decrypted: DecryptedVaultItem[] = []
-      for (const row of data) {
-        try {
-          const payload = await decryptVaultPayload<DecryptedVaultPayload>(
-            row.encrypted_payload,
-            row.iv,
-            key
-          )
-          decrypted.push({
-            id: row.id,
-            userId: row.user_id,
-            title: row.title,
-            category: (row.category || 'Account') as VaultCategory,
-            payload,
-            createdAt: row.created_at,
-            updatedAt: row.updated_at,
-            sort_order: row.sort_order,
-          })
-        } catch (decryptErr) {
-          console.error('Failed to decrypt vault item id:', row.id, decryptErr)
-          decrypted.push({
-            id: row.id,
-            userId: row.user_id,
-            title: row.title,
-            category: (row.category || 'Account') as VaultCategory,
-            payload: { notes: '[Decryption Error: corrupted or wrong key]' },
-            createdAt: row.created_at,
-            updatedAt: row.updated_at,
-            sort_order: row.sort_order,
-          })
+      try {
+        await flushSyncQueue(user.id, 'vault_items')
+
+        const { data, error: fetchErr } = await supabase
+          .from('vault_items')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('sort_order', { ascending: true, nullsFirst: false })
+          .order('updated_at', { ascending: false })
+
+        if (fetchErr || !data) {
+          return decryptRows(cachedRows, key)
         }
-      }
 
-      return decrypted
+        const remainingQueue = await getSyncQueue(user.id, 'vault_items')
+        const rowMap = new Map<string, VaultItem>()
+        for (const r of data) rowMap.set(r.id, r)
+        for (const qItem of remainingQueue) {
+          if (qItem.operation === 'delete') {
+            rowMap.delete(qItem.recordId)
+          } else if (qItem.operation === 'upsert') {
+            const localRow = cachedRows.find((r) => r.id === qItem.recordId)
+            if (localRow) rowMap.set(qItem.recordId, localRow)
+          }
+        }
+
+        const mergedRows = Array.from(rowMap.values())
+        await replaceCachedVaultItems(user.id, mergedRows)
+        return decryptRows(mergedRows, key)
+      } catch {
+        return decryptRows(cachedRows, key)
+      }
     },
-    [user]
+    [user, isOnline]
   )
 
-  // Unlock Vault with entered 6-digit PIN
+  // Flush queued vault mutations when reconnecting online
+  useEffect(() => {
+    if (!user || !isOnline) return
+    flushSyncQueue(user.id, 'vault_items').then(() => {
+      if (masterKeyRef.current && !isLocked) {
+        decryptAllItems(masterKeyRef.current).then(setItems)
+      }
+    })
+  }, [user, isOnline, isLocked, decryptAllItems])
+
+  // Unlock Vault with entered 6-digit PIN (works offline using cached salt/verifier)
   const unlockVault = useCallback(
     async (pin: string): Promise<boolean> => {
       if (!user) {
@@ -260,7 +308,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return false
       }
       if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-        setError('PIN must be exactly 6 numeric digits')
+        setError('PIN must be 6 digits')
         return false
       }
 
@@ -270,24 +318,34 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         let config = vaultConfigRef.current
         if (!config) {
-          const { data, error: cfgErr } = await supabase
-            .from('vault_config')
-            .select('salt, verifier_hash')
-            .eq('user_id', user.id)
-            .single()
+          const cached = await getCachedVaultConfig(user.id)
+          if (cached) {
+            config = { salt: cached.salt, verifier_hash: cached.verifier_hash }
+            vaultConfigRef.current = config
+          } else if (isOnline) {
+            const { data, error: cfgErr } = await supabase
+              .from('vault_config')
+              .select('user_id, salt, verifier_hash, created_at')
+              .eq('user_id', user.id)
+              .single()
 
-          if (cfgErr || !data) {
-            setError('Vault not configured')
-            setIsConfigured(false)
+            if (cfgErr || !data) {
+              setError('Vault not configured')
+              setIsConfigured(false)
+              return false
+            }
+            config = { salt: data.salt, verifier_hash: data.verifier_hash }
+            vaultConfigRef.current = config
+            await putCachedVaultConfig(data)
+          } else {
+            setError('Unlock online once to cache vault on this device')
             return false
           }
-          config = data
-          vaultConfigRef.current = data
         }
 
         const candidateHash = await generateVerifierHash(pin, config.salt)
         if (candidateHash !== config.verifier_hash) {
-          setError('Incorrect PIN. Please try again.')
+          setError('Incorrect PIN')
           return false
         }
 
@@ -300,17 +358,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setError(null)
         return true
       } catch (err: unknown) {
-        console.error('Unlock vault error:', err)
         setError(err instanceof Error ? err.message : 'Failed to unlock vault')
         return false
       } finally {
         setIsLoading(false)
       }
     },
-    [user, decryptAllItems]
+    [user, isOnline, decryptAllItems]
   )
 
-  // Refetch items in unlocked state
   const refetchItems = useCallback(async () => {
     if (!masterKeyRef.current || isLocked) return
     setIsLoading(true)
@@ -322,9 +378,11 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [isLocked, decryptAllItems])
 
-  // Create new encrypted item
+  // Create new encrypted item (offline-first)
   const createVaultItem = useCallback(
-    async (input: CreateVaultItemInput): Promise<DecryptedVaultItem | null> => {
+    async (
+      input: CreateVaultItemInput
+    ): Promise<DecryptedVaultItem | null> => {
       if (!user || !masterKeyRef.current) {
         setError('Vault is locked')
         return null
@@ -339,48 +397,66 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           masterKeyRef.current
         )
 
-        const { data, error: insertErr } = await supabase
-          .from('vault_items')
-          .insert({
-            user_id: user.id,
-            title: input.title.trim(),
-            category: input.category,
-            encrypted_payload: ciphertext,
-            iv,
-            sort_order: input.sort_order ?? null,
-          })
-          .select()
-          .single()
-
-        if (insertErr || !data) {
-          throw insertErr || new Error('Failed to insert vault item')
+        const id = crypto.randomUUID()
+        const now = new Date().toISOString()
+        const encryptedRow: VaultItem = {
+          id,
+          user_id: user.id,
+          title: input.title.trim(),
+          category: input.category,
+          encrypted_payload: ciphertext,
+          iv,
+          sort_order: input.sort_order ?? null,
+          created_at: now,
+          updated_at: now,
         }
 
         const newItem: DecryptedVaultItem = {
-          id: data.id,
-          userId: data.user_id,
-          title: data.title,
-          category: (data.category || 'Account') as VaultCategory,
+          id,
+          userId: user.id,
+          title: encryptedRow.title,
+          category: input.category,
           payload: input.payload,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-          sort_order: data.sort_order,
+          createdAt: now,
+          updatedAt: now,
+          sort_order: encryptedRow.sort_order,
         }
 
         setItems((prev) => sortVaultItems([newItem, ...prev]))
+        await putCachedVaultItem(encryptedRow)
+
+        if (!isOnline) {
+          await enqueueUpsert('vault_items', user.id, id, encryptedRow, true)
+          return newItem
+        }
+
+        try {
+          const { error: insertErr } = await supabase
+            .from('vault_items')
+            .upsert(encryptedRow, { onConflict: 'id' })
+          if (insertErr) throw insertErr
+        } catch (err) {
+          if (isNetworkError(err)) {
+            await enqueueUpsert('vault_items', user.id, id, encryptedRow, true)
+            return newItem
+          }
+          throw err
+        }
+
         return newItem
       } catch (err: unknown) {
-        console.error('Create vault item error:', err)
-        setError(err instanceof Error ? err.message : 'Failed to save encrypted item')
+        setError(
+          err instanceof Error ? err.message : 'Failed to save encrypted item'
+        )
         return null
       } finally {
         setIsActionLoading(false)
       }
     },
-    [user]
+    [user, isOnline]
   )
 
-  // Update existing item
+  // Update existing item (offline-first)
   const updateVaultItem = useCallback(
     async (id: string, input: UpdateVaultItemInput): Promise<boolean> => {
       if (!user || !masterKeyRef.current) {
@@ -392,94 +468,126 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsActionLoading(true)
         setError(null)
 
-        const updates: {
-          title?: string
-          category?: string
-          encrypted_payload?: string
-          iv?: string
-          updated_at: string
-          sort_order?: number | null
-        } = {
-          updated_at: new Date().toISOString(),
-        }
+        const existingDecrypted = items.find((i) => i.id === id)
+        if (!existingDecrypted) return false
 
-        if (input.title !== undefined) updates.title = input.title.trim()
-        if (input.category !== undefined) updates.category = input.category
-        if (input.sort_order !== undefined) updates.sort_order = input.sort_order
-        if (input.payload !== undefined) {
-          const { ciphertext, iv } = await encryptVaultPayload(
-            input.payload,
-            masterKeyRef.current
-          )
-          updates.encrypted_payload = ciphertext
-          updates.iv = iv
-        }
+        const nextTitle =
+          input.title !== undefined
+            ? input.title.trim()
+            : existingDecrypted.title
+        const nextCategory = (input.category ||
+          existingDecrypted.category) as VaultCategory
+        const nextPayload =
+          input.payload !== undefined
+            ? input.payload
+            : existingDecrypted.payload
+        const nextSortOrder =
+          input.sort_order !== undefined
+            ? input.sort_order
+            : existingDecrypted.sort_order ?? null
+        const now = new Date().toISOString()
 
-        const { error: updateErr } = await supabase
-          .from('vault_items')
-          .update(updates)
-          .eq('id', id)
-          .eq('user_id', user.id)
+        const { ciphertext, iv } = await encryptVaultPayload(
+          nextPayload,
+          masterKeyRef.current
+        )
 
-        if (updateErr) {
-          throw updateErr
+        const encryptedRow: VaultItem = {
+          id,
+          user_id: user.id,
+          title: nextTitle,
+          category: nextCategory,
+          encrypted_payload: ciphertext,
+          iv,
+          sort_order: nextSortOrder,
+          created_at: existingDecrypted.createdAt,
+          updated_at: now,
         }
 
         setItems((prev) =>
           sortVaultItems(
-            prev.map((item) => {
-              if (item.id === id) {
-                return {
-                  ...item,
-                  title: input.title !== undefined ? input.title.trim() : item.title,
-                  category: (input.category || item.category) as VaultCategory,
-                  payload: input.payload !== undefined ? input.payload : item.payload,
-                  updatedAt: updates.updated_at,
-                  sort_order: input.sort_order !== undefined ? input.sort_order : item.sort_order,
-                }
-              }
-              return item
-            })
+            prev.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    title: nextTitle,
+                    category: nextCategory,
+                    payload: nextPayload,
+                    updatedAt: now,
+                    sort_order: nextSortOrder,
+                  }
+                : item
+            )
           )
         )
+        await putCachedVaultItem(encryptedRow)
+
+        if (!isOnline) {
+          await enqueueUpsert('vault_items', user.id, id, encryptedRow, false)
+          return true
+        }
+
+        try {
+          const { error: updateErr } = await supabase
+            .from('vault_items')
+            .upsert(encryptedRow, { onConflict: 'id' })
+          if (updateErr) throw updateErr
+        } catch (err) {
+          if (isNetworkError(err)) {
+            await enqueueUpsert('vault_items', user.id, id, encryptedRow, false)
+            return true
+          }
+          throw err
+        }
 
         return true
       } catch (err: unknown) {
-        console.error('Update vault item error:', err)
         setError(err instanceof Error ? err.message : 'Failed to update item')
         return false
       } finally {
         setIsActionLoading(false)
       }
     },
-    [user]
+    [user, isOnline, items]
   )
 
-  // Reorder Vault items
+  // Reorder Vault items (offline-first)
   const reorderVaultItems = useCallback(
-    async (activeId: string, overId: string, currentList?: DecryptedVaultItem[]): Promise<boolean> => {
+    async (
+      activeId: string,
+      overId: string,
+      currentList?: DecryptedVaultItem[]
+    ): Promise<boolean> => {
       if (!user || isLocked) return false
       if (activeId === overId) return true
 
       const list = currentList && currentList.length > 0 ? currentList : items
       const oldIndex = list.findIndex((i) => i.id === activeId)
       const newIndex = list.findIndex((i) => i.id === overId)
-      if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return false
+      if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex)
+        return false
 
       const reordered = arrayMove(list, oldIndex, newIndex)
       const prevItem = newIndex > 0 ? reordered[newIndex - 1] : null
-      const nextItem = newIndex < reordered.length - 1 ? reordered[newIndex + 1] : null
+      const nextItem =
+        newIndex < reordered.length - 1 ? reordered[newIndex + 1] : null
 
       let calculatedSortOrder: number
       if (!prevItem && nextItem) {
-        const nextOrder = typeof nextItem.sort_order === 'number' ? nextItem.sort_order : 1000
+        const nextOrder =
+          typeof nextItem.sort_order === 'number' ? nextItem.sort_order : 1000
         calculatedSortOrder = nextOrder - 100
       } else if (prevItem && !nextItem) {
-        const prevOrder = typeof prevItem.sort_order === 'number' ? prevItem.sort_order : 1000
+        const prevOrder =
+          typeof prevItem.sort_order === 'number' ? prevItem.sort_order : 1000
         calculatedSortOrder = prevOrder + 100
       } else if (prevItem && nextItem) {
-        const prevOrder = typeof prevItem.sort_order === 'number' ? prevItem.sort_order : 1000
-        let nextOrder = typeof nextItem.sort_order === 'number' ? nextItem.sort_order : prevOrder + 200
+        const prevOrder =
+          typeof prevItem.sort_order === 'number' ? prevItem.sort_order : 1000
+        let nextOrder =
+          typeof nextItem.sort_order === 'number'
+            ? nextItem.sort_order
+            : prevOrder + 200
         if (nextOrder <= prevOrder) {
           nextOrder = prevOrder + 200
         }
@@ -488,36 +596,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         calculatedSortOrder = 1000
       }
 
-      // Optimistic UI reordering
-      setItems((prev) => {
-        const updated = prev.map((item) =>
-          item.id === activeId ? { ...item, sort_order: calculatedSortOrder } : item
-        )
-        return sortVaultItems(updated)
-      })
-
-      try {
-        const { error: updateErr } = await supabase
-          .from('vault_items')
-          .update({ sort_order: calculatedSortOrder })
-          .eq('id', activeId)
-          .eq('user_id', user.id)
-
-        if (updateErr) throw updateErr
-        return true
-      } catch (err: unknown) {
-        console.error('Failed to reorder vault item:', err)
-        setError(err instanceof Error ? err.message : 'Failed to reorder vault item')
-        if (masterKeyRef.current) {
-          decryptAllItems(masterKeyRef.current).then((decrypted) => setItems(decrypted))
-        }
-        return false
-      }
+      return updateVaultItem(activeId, { sort_order: calculatedSortOrder })
     },
-    [user, isLocked, items, decryptAllItems]
+    [user, isLocked, items, updateVaultItem]
   )
 
-  // Delete item
+  // Delete item (offline-first)
   const deleteVaultItem = useCallback(
     async (id: string): Promise<boolean> => {
       if (!user) return false
@@ -526,27 +610,38 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsActionLoading(true)
         setError(null)
 
-        const { error: delErr } = await supabase
-          .from('vault_items')
-          .delete()
-          .eq('id', id)
-          .eq('user_id', user.id)
+        setItems((prev) => prev.filter((item) => item.id !== id))
+        await deleteCachedVaultItem(id)
 
-        if (delErr) {
-          throw delErr
+        if (!isOnline) {
+          await enqueueDelete('vault_items', user.id, id)
+          return true
         }
 
-        setItems((prev) => prev.filter((item) => item.id !== id))
+        try {
+          const { error: delErr } = await supabase
+            .from('vault_items')
+            .delete()
+            .eq('id', id)
+            .eq('user_id', user.id)
+          if (delErr) throw delErr
+        } catch (err) {
+          if (isNetworkError(err)) {
+            await enqueueDelete('vault_items', user.id, id)
+            return true
+          }
+          throw err
+        }
+
         return true
       } catch (err: unknown) {
-        console.error('Delete vault item error:', err)
         setError(err instanceof Error ? err.message : 'Failed to delete item')
         return false
       } finally {
         setIsActionLoading(false)
       }
     },
-    [user]
+    [user, isOnline]
   )
 
   // Reset idle timer handler
@@ -574,10 +669,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return
     }
 
-    // Start idle timer immediately on unlock
     resetIdleTimer()
 
-    // Activity throttle
     let lastHandled = 0
     const handleActivity = () => {
       const now = Date.now()
@@ -587,7 +680,6 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
-    // Instantly lock when switching tabs or locking device
     const handleVisibilityChange = () => {
       if (document.hidden) {
         lockVault()
