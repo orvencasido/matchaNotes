@@ -212,6 +212,11 @@ export const NotesView: React.FC = () => {
   // Filter notes based on searchQuery and activeFilter
   const filteredNotes = useMemo(() => {
     return notes.filter((note) => {
+      // Exclude Course Tracker entries from regular Notes view
+      if ((note.category || '').toLowerCase() === 'course') {
+        return false
+      }
+
       // 1. Search Query Filter
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase()

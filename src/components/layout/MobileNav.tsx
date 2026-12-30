@@ -1,5 +1,5 @@
 import React from 'react'
-import { FileText, CheckSquare, Image as ImageIcon, Shield } from 'lucide-react'
+import { FileText, CheckSquare, GraduationCap, Image as ImageIcon, Shield } from 'lucide-react'
 import { useUI } from '@/hooks/useUI'
 import type { NavView } from '@/types/navigation'
 
@@ -12,12 +12,23 @@ interface MobileNavItem {
 const MOBILE_ITEMS: MobileNavItem[] = [
   { id: 'notes', label: 'Notes', icon: FileText },
   { id: 'todos', label: 'To-Dos', icon: CheckSquare },
+  { id: 'courses', label: 'Courses', icon: GraduationCap },
   { id: 'media', label: 'Media', icon: ImageIcon },
   { id: 'vault', label: 'Vault', icon: Shield },
 ]
 
 export const MobileNav: React.FC = () => {
-  const { activeView, setActiveView, returnToNotesGrid } = useUI()
+  const { activeView, setActiveView, returnToNotesGrid, returnToCoursesDashboard } = useUI()
+
+  const handleNavClick = (id: NavView) => {
+    if (id === 'notes') {
+      returnToNotesGrid()
+    } else if (id === 'courses') {
+      returnToCoursesDashboard()
+    } else {
+      setActiveView(id)
+    }
+  }
 
   return (
     <nav
@@ -36,7 +47,7 @@ export const MobileNav: React.FC = () => {
             role="tab"
             aria-selected={isActive}
             aria-label={item.label}
-            onClick={() => (item.id === 'notes' ? returnToNotesGrid() : setActiveView(item.id))}
+            onClick={() => handleNavClick(item.id)}
             className={`flex-1 min-h-[48px] min-w-[48px] py-1 px-1 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all duration-150 cursor-pointer active:scale-90 ${
               isActive
                 ? 'text-[#2D4739]'

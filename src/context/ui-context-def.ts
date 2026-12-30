@@ -17,6 +17,8 @@ export interface UIContextType {
   setIsNoteFullscreen: (isFullscreen: boolean) => void
   notesResetTrigger: number
   returnToNotesGrid: () => void
+  coursesResetTrigger: number
+  returnToCoursesDashboard: () => void
 }
 
 export const UIContext = createContext<UIContextType | undefined>(undefined)

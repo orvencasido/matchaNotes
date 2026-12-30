@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
   FileText,
   CheckSquare,
+  GraduationCap,
   Image as ImageIcon,
   Shield,
   PanelLeftClose,
@@ -24,13 +25,21 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'notes', label: 'All Notes', icon: FileText },
   { id: 'todos', label: 'To-Dos', icon: CheckSquare },
+  { id: 'courses', label: 'Course Tracker', icon: GraduationCap },
   { id: 'media', label: 'Media Gallery', icon: ImageIcon },
   { id: 'vault', label: 'Encrypted Vault', icon: Shield, badge: 'PIN' },
 ]
 
 export const Sidebar: React.FC = () => {
   const { user, signOut } = useAuth()
-  const { activeView, setActiveView, returnToNotesGrid, isSidebarCollapsed, toggleSidebar } = useUI()
+  const {
+    activeView,
+    setActiveView,
+    returnToNotesGrid,
+    returnToCoursesDashboard,
+    isSidebarCollapsed,
+    toggleSidebar,
+  } = useUI()
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   const handleSignOut = async () => {
@@ -97,7 +106,15 @@ export const Sidebar: React.FC = () => {
             <button
               key={item.id}
               type="button"
-              onClick={() => (item.id === 'notes' ? returnToNotesGrid() : setActiveView(item.id))}
+              onClick={() => {
+                if (item.id === 'notes') {
+                  returnToNotesGrid()
+                } else if (item.id === 'courses') {
+                  returnToCoursesDashboard()
+                } else {
+                  setActiveView(item.id)
+                }
+              }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all group relative cursor-pointer ${isActive
                 ? 'bg-[#E8EFE8] text-[#23392D] shadow-xs'
                 : 'text-[#5C6861] hover:text-[#19221C] hover:bg-[#ECEAE3]/70'

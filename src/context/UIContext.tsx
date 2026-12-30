@@ -27,6 +27,7 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const [headerActionTrigger, setHeaderActionTrigger] = useState<number>(0)
   const [isNoteFullscreen, setIsNoteFullscreen] = useState<boolean>(false)
   const [notesResetTrigger, setNotesResetTrigger] = useState<number>(0)
+  const [coursesResetTrigger, setCoursesResetTrigger] = useState<number>(0)
 
   const handleSetActiveView = (view: NavView) => {
     setActiveView(view)
@@ -39,6 +40,12 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     setActiveView('notes')
     setIsNoteFullscreen(false)
     setNotesResetTrigger((prev) => prev + 1)
+  }
+
+  const returnToCoursesDashboard = () => {
+    setActiveView('courses')
+    setIsNoteFullscreen(false)
+    setCoursesResetTrigger((prev) => prev + 1)
   }
 
   const triggerHeaderAction = () => {
@@ -67,6 +74,8 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         setIsNoteFullscreen,
         notesResetTrigger,
         returnToNotesGrid,
+        coursesResetTrigger,
+        returnToCoursesDashboard,
       }}
     >
       {children}
