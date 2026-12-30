@@ -387,7 +387,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
                     onClick={() => setShowEditModal(true)}
                     className="text-xs text-[#8A968F] hover:text-[#2D4739] transition cursor-pointer"
                   >
-                    + Add a link to access this course
+                    + Add course link
                   </button>
                 )}
               </div>
@@ -424,12 +424,12 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[#19221C] flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#4E6E58]" />
-                  Course Progress
+                  Progress
                 </span>
                 <div className="flex items-center gap-2">
                   {lessons.length > 0 && (
                     <span className="text-[11px] text-[#5C6861]">
-                      {completedLessonsCount} of {lessons.length} completed
+                      {completedLessonsCount}/{lessons.length}
                     </span>
                   )}
                   <span className="font-mono font-semibold text-[#2D4739]">
@@ -448,23 +448,18 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
               {/* Manual Progress Slider when no lessons are added yet */}
               {lessons.length === 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="flex items-center gap-3 flex-1 min-w-[180px]">
-                    <span className="text-[11px] text-[#5C6861] shrink-0">
-                      Adjust progress:
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={5}
-                      value={manualProgress}
-                      onChange={(e) =>
-                        handleManualProgressChange(Number(e.target.value))
-                      }
-                      className="flex-1 accent-[#2D4739] cursor-pointer"
-                      aria-label="Course progress percentage"
-                    />
-                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={manualProgress}
+                    onChange={(e) =>
+                      handleManualProgressChange(Number(e.target.value))
+                    }
+                    className="flex-1 min-w-[160px] accent-[#2D4739] cursor-pointer"
+                    aria-label="Course progress percentage"
+                  />
                   <div className="flex items-center gap-1">
                     {[25, 50, 75, 100].map((preset) => (
                       <button
@@ -508,15 +503,15 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
                   type="text"
                   value={newLessonTitle}
                   onChange={(e) => setNewLessonTitle(e.target.value)}
-                  placeholder="Add a module or lesson..."
+                  placeholder="Add lesson..."
                   className="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition"
                 />
                 <input
                   type="text"
                   value={newLessonDuration}
                   onChange={(e) => setNewLessonDuration(e.target.value)}
-                  placeholder="e.g. 20m"
-                  className="w-20 px-2.5 py-2 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition hidden sm:block"
+                  placeholder="20m"
+                  className="w-18 px-2.5 py-2 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition hidden sm:block"
                 />
                 <button
                   type="submit"
@@ -530,11 +525,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
 
               {/* Lesson Items */}
               {lessons.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#8A968F] space-y-1">
-                  <p className="font-medium text-[#5C6861]">No modules added yet</p>
-                  <p>
-                    Add lessons above to auto-calculate your progress bar as you check them off.
-                  </p>
+                <div className="p-8 text-center text-xs text-[#8A968F]">
+                  No lessons yet
                 </div>
               ) : (
                 <div className="divide-y divide-[#E4E3DC]">
@@ -647,7 +639,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
                   <textarea
                     value={notes}
                     onChange={(e) => handleNotesChange(e.target.value)}
-                    placeholder="Jot down key takeaways, timestamps, code snippets, or resources using Markdown..."
+                    placeholder="Study notes..."
                     rows={12}
                     className="w-full min-h-[240px] bg-transparent text-sm text-[#19221C] placeholder:text-[#8A968F]/70 border-none outline-none resize-y leading-relaxed font-sans"
                   />

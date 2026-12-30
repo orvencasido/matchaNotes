@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
-import { Lock, Mail, Eye, EyeOff, ArrowRight, Loader2, ShieldCheck, AlertCircle } from 'lucide-react'
+import { Lock, Mail, Eye, EyeOff, ArrowRight, Loader2, AlertCircle } from 'lucide-react'
 
 export const LoginPage: React.FC = () => {
   const { signInWithPassword } = useAuth()
@@ -48,10 +48,6 @@ export const LoginPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8EFE8] border border-[#d6e4d6] text-xs font-medium text-[#2D4739]">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Private Vault</span>
-        </div>
       </header>
 
       {/* Main Login Card */}
@@ -59,11 +55,8 @@ export const LoginPage: React.FC = () => {
         <div className="bg-[#F4F3EE] border border-[#E4E3DC] rounded-2xl p-6 sm:p-8 shadow-xs">
           <div className="mb-6">
             <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#19221C]">
-              Owner Access
+              Sign In
             </h1>
-            <p className="mt-1 text-sm text-[#5C6861] leading-relaxed">
-              Enter your credentials to decrypt notes and private vaults.
-            </p>
           </div>
 
           {errorMessage && (

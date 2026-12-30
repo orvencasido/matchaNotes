@@ -289,8 +289,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           <div className="w-12 h-12 rounded-2xl bg-[#E8EFE8] flex items-center justify-center text-[#2D4739]">
             <ImageIcon className="w-6 h-6 animate-bounce" />
           </div>
-          <span className="text-sm font-semibold text-[#19221C]">Drop photos to attach</span>
-          <span className="text-xs text-[#5C6861]">Uploads to secure note storage</span>
+          <span className="text-sm font-semibold text-[#19221C]">Drop to attach</span>
         </div>
       )}
 
@@ -494,11 +493,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                   <List className="w-3.5 h-3.5" />
                 </button>
               </>
-            ) : (
-              <span className="text-[11px] text-[#8A968F] px-1">
-                Preview mode
-              </span>
-            )}
+            ) : null}
 
             {/* Hidden file input */}
             <input
@@ -562,7 +557,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               value={content}
               onChange={(e) => handleContentChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Write your Notes here... "
+              placeholder="Write..."
               rows={20}
               className="w-full min-h-[50vh] bg-transparent text-sm sm:text-[15px] text-[#19221C] placeholder:text-[#8A968F]/60 border-none outline-none resize-none leading-relaxed font-sans"
             />

@@ -23,10 +23,7 @@ export const VaultView: React.FC = () => {
   if (isConfigured === null) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-5rem)] lg:min-h-full py-12 text-center pt-[env(safe-area-inset-top,0px)]">
-        <div className="flex flex-col items-center gap-2.5">
-          <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
-          <p className="text-xs text-[#5C6861] font-medium">Checking vault configuration...</p>
-        </div>
+        <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
       </div>
     )
   }
@@ -71,11 +68,11 @@ export const VaultView: React.FC = () => {
       }}
       onComplete={handlePinComplete}
       isError={isShakeError || Boolean(error)}
-      errorMessage={error || (isShakeError ? 'Incorrect PIN. Please try again.' : null)}
+      errorMessage={error || (isShakeError ? 'Incorrect PIN' : null)}
       isLoading={isLoading}
-      title="Encrypted Vault"
-      description="Enter your 6-digit master PIN to decrypt credentials and secure records."
-      badgeText="PBKDF2 • AES-GCM-256 Client-Side"
+      title="Vault"
+      description="Enter 6-digit PIN"
+      badgeText=""
     />
   )
 }

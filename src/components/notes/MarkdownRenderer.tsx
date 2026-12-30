@@ -16,11 +16,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 }) => {
   if (!content.trim()) {
     if (compact) {
-      return <span className="text-xs text-[#8A968F] italic">No additional text</span>
+      return null
     }
     return (
       <div className="text-sm text-[#8A968F] italic py-4">
-        Empty note. Switch to Write mode to start writing.
+        Empty
       </div>
     )
   }

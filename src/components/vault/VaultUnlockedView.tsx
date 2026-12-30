@@ -240,25 +240,14 @@ export const VaultUnlockedView: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-6 lg:pt-8 pb-8 sm:pb-12 space-y-6">
       {/* Top Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E4E3DC]">
-        {/* Title & Security Status */}
+        {/* Title */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#E8EFE8] border border-[#d2dfd2] text-[#2D4739] flex items-center justify-center shadow-2xs shrink-0">
             <Shield className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-[#19221C] tracking-tight">
-                Secure Vault
-              </h1>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8EFE8] text-[#23392D] text-[10px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                <span>Decrypted (Memory)</span>
-              </span>
-            </div>
-            <p className="text-xs text-[#5C6861] mt-0.5">
-              Zero-knowledge vault • Auto-locks after 3 min idle or tab switch
-            </p>
-          </div>
+          <h1 className="text-lg font-bold text-[#19221C] tracking-tight">
+            Vault
+          </h1>
         </div>
 
         {/* Global Actions: 2x2 grid on mobile (< sm), clean toolbar on desktop (sm+) */}

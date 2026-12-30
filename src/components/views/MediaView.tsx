@@ -95,13 +95,13 @@ export const MediaView: React.FC = () => {
     <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-10 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-8 lg:pt-10 pb-6 sm:pb-8 lg:pb-10 space-y-6">
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E3DC] pb-4">
-        <div>
+        <div className="flex items-baseline gap-2.5">
           <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
             Media Gallery
           </h1>
-          <p className="text-xs text-[#5C6861] mt-0.5 font-medium">
-            {items.length} {items.length === 1 ? 'file' : 'files'} stored in note-media
-          </p>
+          <span className="text-xs text-[#8A968F] font-mono">
+            {items.length}
+          </span>
         </div>
 
         {/* Upload Trigger Button */}
@@ -116,7 +116,7 @@ export const MediaView: React.FC = () => {
           ) : (
             <Upload className="w-3.5 h-3.5" />
           )}
-          <span>Upload Media</span>
+          <span>Upload</span>
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export const MediaView: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search media files..."
+            placeholder="Search media..."
             className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-[#F4F3EE] hover:bg-[#ECEAE3]/70 focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
           />
           {searchQuery && (
@@ -169,46 +169,33 @@ export const MediaView: React.FC = () => {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 transition-all flex flex-col items-center justify-center gap-3 cursor-pointer text-center ${
+        className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 transition-all flex flex-col items-center justify-center gap-2.5 cursor-pointer text-center ${
           isDragging
             ? 'border-[#2D4739] bg-[#E8EFE8]/40 scale-[0.99]'
             : 'border-[#E4E3DC] hover:border-[#2D4739]/50 bg-[#F4F3EE]/40 hover:bg-[#F4F3EE]/80'
         }`}
       >
-        <div className="w-12 h-12 rounded-2xl bg-[#E8EFE8] flex items-center justify-center text-[#2D4739] transition-transform group-hover:scale-105">
+        <div className="w-10 h-10 rounded-2xl bg-[#E8EFE8] flex items-center justify-center text-[#2D4739]">
           {isUploading ? (
             <Loader2 className="w-5 h-5 animate-spin" />
           ) : (
             <Upload className="w-5 h-5" />
           )}
         </div>
-        <div className="space-y-1">
-          <p className="text-xs sm:text-sm font-medium text-[#19221C]">
-            {isUploading
-              ? 'Uploading to secure storage...'
-              : 'Drop photos here or browse to upload'}
-          </p>
-          <p className="text-[11px] text-[#5C6861]">
-            JPG, PNG, GIF, WebP, SVG, PDF up to 50MB
-          </p>
-        </div>
+        <p className="text-xs sm:text-sm font-medium text-[#19221C]">
+          {isUploading ? 'Uploading...' : 'Drop files or click to upload'}
+        </p>
       </div>
 
       {/* Media Grid */}
       {isLoading && items.length === 0 ? (
-        <div className="p-16 flex flex-col items-center justify-center gap-2 text-xs text-[#5C6861]">
+        <div className="p-16 flex items-center justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-[#2D4739]" />
-          <span>Loading media gallery...</span>
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="p-16 text-center text-xs text-[#5C6861] space-y-2">
-          <ImageIcon className="w-8 h-8 text-[#8A968F]/60 mx-auto" />
-          <p className="font-medium text-sm text-[#19221C]">No media files found</p>
-          <p className="text-[11px] text-[#8A968F]">
-            {searchQuery
-              ? `No media matches "${searchQuery}"`
-              : 'Upload images or attachments to see them in this gallery.'}
-          </p>
+          <ImageIcon className="w-7 h-7 text-[#8A968F]/60 mx-auto" />
+          <p className="font-medium text-sm text-[#19221C]">No media</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">

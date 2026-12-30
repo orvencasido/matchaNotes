@@ -361,11 +361,6 @@ export const NotesView: React.FC = () => {
               {activeFilter}
             </span>
           )}
-          {searchQuery && (
-            <span className="text-xs text-[#8A968F] truncate max-w-[180px] sm:max-w-xs">
-              matching &quot;{searchQuery}&quot;
-            </span>
-          )}
         </div>
       </div>
 
@@ -379,21 +374,15 @@ export const NotesView: React.FC = () => {
 
       {/* Notes Grid / Loading / Empty states */}
       {isLoading && notes.length === 0 ? (
-        <div className="py-24 flex flex-col items-center justify-center text-xs text-[#5C6861] gap-2.5">
+        <div className="py-24 flex items-center justify-center">
           <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
-          <span>Loading your notes...</span>
         </div>
       ) : filteredNotes.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center text-center text-[#5C6861]">
           <div className="w-12 h-12 rounded-2xl bg-[#F4F3EE] border border-[#E4E3DC] flex items-center justify-center text-[#4E6E58] mb-3">
             <FileText className="w-6 h-6" />
           </div>
-          <h3 className="font-semibold text-sm text-[#19221C]">No notes found</h3>
-          <p className="text-xs text-[#5C6861] mt-1 max-w-xs">
-            {searchQuery || activeFilter !== 'all'
-              ? 'Try clearing your search or switching category filters.'
-              : 'Create your first note to see it appear here.'}
-          </p>
+          <h3 className="font-semibold text-sm text-[#19221C]">No notes</h3>
           <button
             type="button"
             onClick={() => handleCreateNewNote()}

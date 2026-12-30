@@ -208,15 +208,9 @@ export const CoursesView: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-8 lg:pt-10 pb-8 space-y-6">
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E3DC] pb-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
-            Course Tracker
-          </h1>
-          <p className="text-xs text-[#5C6861] mt-0.5 font-medium">
-            {stats.total} {stats.total === 1 ? 'course' : 'courses'} ·{' '}
-            {stats.inProgress} in progress · {stats.completed} completed
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
+          Course Tracker
+        </h1>
 
         <button
           type="button"
@@ -332,9 +326,8 @@ export const CoursesView: React.FC = () => {
 
       {/* Courses Grid / Loading / Empty State */}
       {isLoading && courses.length === 0 ? (
-        <div className="py-24 flex flex-col items-center justify-center text-xs text-[#5C6861] gap-2.5">
+        <div className="py-24 flex items-center justify-center">
           <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
-          <span>Loading your courses...</span>
         </div>
       ) : filteredCourses.length === 0 ? (
         <div className="py-20 flex flex-col items-center justify-center text-center text-[#5C6861] rounded-2xl border border-dashed border-[#E4E3DC] bg-[#F4F3EE]/30 px-6">
@@ -342,15 +335,8 @@ export const CoursesView: React.FC = () => {
             <GraduationCap className="w-6 h-6" />
           </div>
           <h3 className="font-semibold text-sm text-[#19221C]">
-            {courses.length === 0
-              ? 'No courses tracked yet'
-              : 'No matching courses'}
+            No courses
           </h3>
-          <p className="text-xs text-[#5C6861] mt-1 max-w-xs">
-            {courses.length === 0
-              ? 'Add the courses you are taking with direct links, lesson checklists, and progress bars.'
-              : 'Try adjusting your search or switching status filters.'}
-          </p>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
@@ -380,7 +366,7 @@ export const CoursesView: React.FC = () => {
                     handleSelectCourse(course)
                   }
                 }}
-                className={`group rounded-2xl p-5 border transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[208px] active:scale-[0.99] ${
+                className={`group rounded-2xl p-5 border transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[196px] active:scale-[0.99] ${
                   course.is_pinned
                     ? 'border-[#4E6E58]/30 bg-[#E8EFE8]/30 hover:bg-[#E8EFE8]/55 hover:border-[#4E6E58]/50 shadow-[0_1px_2px_rgba(25,34,28,0.03)] hover:shadow-[0_6px_18px_rgba(45,71,57,0.08)]'
                     : 'border-[#E4E3DC] bg-[#F4F3EE]/55 hover:bg-[#F4F3EE] hover:border-[#4E6E58]/40 shadow-[0_1px_2px_rgba(25,34,28,0.03)] hover:shadow-[0_6px_18px_rgba(45,71,57,0.07)]'
@@ -463,7 +449,7 @@ export const CoursesView: React.FC = () => {
                     {course.targetDate ? (
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-2.5 h-2.5" />
-                        Target {formatTargetDate(course.targetDate)}
+                        {formatTargetDate(course.targetDate)}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1">
@@ -471,11 +457,7 @@ export const CoursesView: React.FC = () => {
                         {formatRelativeDate(course.updated_at)}
                       </span>
                     )}
-
-                    <span className="inline-flex items-center gap-0.5 font-medium text-[#4E6E58] group-hover:text-[#2D4739] transition-colors">
-                      <span>Details</span>
-                      <ArrowUpRight className="w-3 h-3" />
-                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#8A968F] group-hover:text-[#2D4739] transition-colors" />
                   </div>
                 </div>
               </div>

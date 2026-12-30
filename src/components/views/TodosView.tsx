@@ -261,14 +261,9 @@ export const TodosView: React.FC = () => {
     <div className="max-w-2xl mx-auto px-4 sm:px-8 lg:px-10 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-8 lg:pt-10 pb-8 sm:pb-10 lg:pb-12 space-y-6">
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E3DC] pb-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
-            To-Dos
-          </h1>
-          <p className="text-xs text-[#5C6861] mt-0.5 font-medium">
-            {pendingCount} pending • {completedCount} completed
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
+          To-Dos
+        </h1>
 
         {/* Filter Pills */}
         <div className="flex items-center gap-1 bg-[#F4F3EE] p-0.5 rounded-lg border border-[#E4E3DC] self-start sm:self-auto">
@@ -322,7 +317,7 @@ export const TodosView: React.FC = () => {
             type="text"
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
-            placeholder="Add a Task"
+            placeholder="Add a task"
             className="flex-1 bg-transparent text-sm text-[#19221C] placeholder:text-[#8A968F] outline-none"
           />
           <button
@@ -341,7 +336,6 @@ export const TodosView: React.FC = () => {
 
         {/* Tag selection pills for new task */}
         <div className="flex items-center gap-1.5 pl-7 pt-1 overflow-x-auto no-scrollbar">
-          <span className="text-[10px] text-[#8A968F] font-medium shrink-0">Tag:</span>
           {TAG_OPTIONS.map((tag) => (
             <button
               key={tag}
@@ -362,20 +356,14 @@ export const TodosView: React.FC = () => {
       {/* Task List */}
       <div className="border border-[#E4E3DC] rounded-xl overflow-hidden bg-[#FBFBF9] shadow-2xs">
         {isLoading && todoNotes.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#5C6861] flex items-center justify-center gap-2">
+          <div className="p-8 flex items-center justify-center">
             <Loader2 className="w-4 h-4 animate-spin text-[#2D4739]" />
-            <span>Loading tasks...</span>
           </div>
         ) : filteredTodos.length === 0 ? (
           <div className="p-10 text-center text-xs text-[#5C6861] space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-[#8A968F]/60 mx-auto" />
+            <CheckCircle2 className="w-7 h-7 text-[#8A968F]/60 mx-auto" />
             <p className="font-medium text-sm text-[#19221C]">
-              {todoFilter === 'completed'
-                ? 'No completed tasks yet.'
-                : 'No pending tasks found.'}
-            </p>
-            <p className="text-[11px] text-[#8A968F]">
-              Capture a task using the bar above.
+              {todoFilter === 'completed' ? 'No completed tasks' : 'No tasks'}
             </p>
           </div>
         ) : (
