@@ -295,20 +295,22 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
       )}
 
       {/* Top Action Bar */}
-      <header className="shrink-0 border-b border-[#E4E3DC] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 bg-[#FBFBF9]/80 backdrop-blur-xs select-none">
-        {/* Left: Mobile Back button & Save Status */}
-        <div className="flex items-center gap-2">
+      <header className="shrink-0 border-b border-[#E4E3DC] px-4 sm:px-6 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-2 bg-[#FBFBF9]/90 backdrop-blur-xs select-none">
+        {/* Left: Back to All Notes button & Save Status */}
+        <div className="flex items-center gap-3">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="md:hidden p-1.5 -ml-1 text-[#5C6861] hover:text-[#19221C] hover:bg-[#F4F3EE] rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-medium"
-              aria-label="Back to notes list"
+              className="px-2.5 py-1.5 -ml-1.5 text-[#5C6861] hover:text-[#19221C] hover:bg-[#F4F3EE] active:scale-95 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium"
+              aria-label="Back to all notes"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Notes</span>
+              <span>All Notes</span>
             </button>
           )}
+
+          {onBack && <span className="hidden sm:block h-4 w-px bg-[#E4E3DC]" aria-hidden="true" />}
 
           <div className="hidden sm:block">{renderStatus()}</div>
         </div>
@@ -384,7 +386,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
       </header>
 
       {/* Editor Main Content Area */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-5 max-w-3xl w-full mx-auto space-y-4">
+      <div className="flex-1 overflow-y-auto px-5 sm:px-10 py-6 sm:py-8 max-w-4xl w-full mx-auto space-y-5">
         {/* Category Pill Selection */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           {CATEGORIES.map((cat) => {
@@ -545,7 +547,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
         </div>
 
         {/* Note Body Area */}
-        <div className="min-h-[300px]">
+        <div className="min-h-[50vh]">
           {viewMode === 'write' ? (
             <textarea
               ref={textareaRef}
@@ -553,8 +555,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               onChange={(e) => handleContentChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Write your Notes here... "
-              rows={16}
-              className="w-full bg-transparent text-sm text-[#19221C] placeholder:text-[#8A968F]/60 border-none outline-none resize-none leading-relaxed font-sans"
+              rows={20}
+              className="w-full min-h-[50vh] bg-transparent text-sm sm:text-[15px] text-[#19221C] placeholder:text-[#8A968F]/60 border-none outline-none resize-none leading-relaxed font-sans"
             />
           ) : (
             <div className="py-2">

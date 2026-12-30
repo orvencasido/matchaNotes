@@ -25,6 +25,21 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   }, [isSidebarCollapsed])
 
   const [headerActionTrigger, setHeaderActionTrigger] = useState<number>(0)
+  const [isNoteFullscreen, setIsNoteFullscreen] = useState<boolean>(false)
+  const [notesResetTrigger, setNotesResetTrigger] = useState<number>(0)
+
+  const handleSetActiveView = (view: NavView) => {
+    setActiveView(view)
+    if (view !== 'notes') {
+      setIsNoteFullscreen(false)
+    }
+  }
+
+  const returnToNotesGrid = () => {
+    setActiveView('notes')
+    setIsNoteFullscreen(false)
+    setNotesResetTrigger((prev) => prev + 1)
+  }
 
   const triggerHeaderAction = () => {
     setHeaderActionTrigger((prev) => prev + 1)
@@ -38,7 +53,7 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     <UIContext.Provider
       value={{
         activeView,
-        setActiveView,
+        setActiveView: handleSetActiveView,
         searchQuery,
         setSearchQuery,
         activeFilter,
@@ -48,6 +63,10 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         toggleSidebar,
         headerActionTrigger,
         triggerHeaderAction,
+        isNoteFullscreen,
+        setIsNoteFullscreen,
+        notesResetTrigger,
+        returnToNotesGrid,
       }}
     >
       {children}

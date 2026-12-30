@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export const Sidebar: React.FC = () => {
   const { user, signOut } = useAuth()
-  const { activeView, setActiveView, isSidebarCollapsed, toggleSidebar } = useUI()
+  const { activeView, setActiveView, returnToNotesGrid, isSidebarCollapsed, toggleSidebar } = useUI()
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   const handleSignOut = async () => {
@@ -97,7 +97,7 @@ export const Sidebar: React.FC = () => {
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveView(item.id)}
+              onClick={() => (item.id === 'notes' ? returnToNotesGrid() : setActiveView(item.id))}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all group relative cursor-pointer ${isActive
                 ? 'bg-[#E8EFE8] text-[#23392D] shadow-xs'
                 : 'text-[#5C6861] hover:text-[#19221C] hover:bg-[#ECEAE3]/70'

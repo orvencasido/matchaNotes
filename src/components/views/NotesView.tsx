@@ -12,7 +12,7 @@ import {
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
+  rectSortingStrategy,
   useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -52,16 +52,14 @@ const formatDate = (isoString: string): string => {
   }
 }
 
-interface SortableNoteItemProps {
+interface SortableNoteCardProps {
   note: Note
-  isSelected: boolean
   onSelect: (note: Note) => void
   getCleanPreview: (content: string) => string
 }
 
-const SortableNoteItem: React.FC<SortableNoteItemProps> = ({
+const SortableNoteCard: React.FC<SortableNoteCardProps> = ({
   note,
-  isSelected,
   onSelect,
   getCleanPreview,
 }) => {
@@ -70,12 +68,13 @@ const SortableNoteItem: React.FC<SortableNoteItemProps> = ({
     listeners,
     setNodeRef,
     transform,
+    transition,
     isDragging,
   } = useSortable({ id: note.id })
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition: undefined,
+    transition,
   }
 
   const preview = getCleanPreview(note.content)
@@ -84,10 +83,8 @@ const SortableNoteItem: React.FC<SortableNoteItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative ${
-        isDragging
-          ? 'z-30 shadow-md ring-1 ring-[#2D4739]/30 bg-[#F4F3EE] opacity-90 scale-[1.01]'
-          : ''
+      className={`group relative h-full ${
+        isDragging ? 'z-30 opacity-90 scale-[1.02]' : ''
       }`}
     >
       <div
@@ -100,57 +97,67 @@ const SortableNoteItem: React.FC<SortableNoteItemProps> = ({
             onSelect(note)
           }
         }}
-        className={`w-full text-left p-3.5 sm:p-4 transition-colors duration-150 cursor-pointer block relative ${
-          isSelected
-            ? 'bg-[#F4F3EE]'
-            : 'hover:bg-[#F4F3EE]/60 bg-[#FBFBF9]'
+        className={`h-full min-h-[148px] w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-150 cursor-pointer flex flex-col justify-between active:scale-[0.99] ${
+          isDragging
+            ? 'border-[#2D4739]/40 bg-[#F4F3EE] shadow-lg ring-1 ring-[#2D4739]/25'
+            : note.is_pinned
+              ? 'border-[#4E6E58]/30 bg-[#E8EFE8]/30 hover:bg-[#E8EFE8]/55 hover:border-[#4E6E58]/50 shadow-[0_1px_2px_rgba(25,34,28,0.03)] hover:shadow-[0_6px_18px_rgba(45,71,57,0.08)]'
+              : 'border-[#E4E3DC] bg-[#F4F3EE]/55 hover:bg-[#F4F3EE] hover:border-[#4E6E58]/40 shadow-[0_1px_2px_rgba(25,34,28,0.03)] hover:shadow-[0_6px_18px_rgba(45,71,57,0.07)]'
         }`}
       >
-        {/* Selected active bar */}
-        {isSelected && (
-          <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#2D4739]" />
-        )}
+        {/* Top: Title, Pin & Drag Handle */}
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-sm sm:text-[15px] text-[#19221C] group-hover:text-[#2D4739] leading-snug line-clamp-2 transition-colors">
+              {note.title || 'Untitled Note'}
+            </h3>
 
-        <div className="flex items-start justify-between gap-2 mb-1">
-          <span className="font-semibold text-xs sm:text-sm text-[#19221C] truncate">
-            {note.title || 'Untitled Note'}
-          </span>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {note.is_pinned && (
-              <Pin className="w-3 h-3 text-[#4E6E58] shrink-0 fill-[#4E6E58]" />
-            )}
-            <button
-              type="button"
-              {...attributes}
-              {...listeners}
-              onClick={(e) => e.stopPropagation()}
-              aria-label="Drag to reorder note"
-              className="p-1 -mr-1 text-[#8A968F] opacity-40 sm:opacity-0 group-hover:opacity-70 hover:opacity-100 hover:text-[#2D4739] transition-opacity cursor-grab active:cursor-grabbing touch-none"
-            >
-              <GripVertical className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1 shrink-0 -mr-1 -mt-0.5">
+              {note.is_pinned && (
+                <span
+                  className="p-1 rounded-md text-[#4E6E58]"
+                  title="Pinned note"
+                >
+                  <Pin className="w-3.5 h-3.5 fill-[#4E6E58]" />
+                </span>
+              )}
+              <button
+                type="button"
+                {...attributes}
+                {...listeners}
+                onClick={(e) => e.stopPropagation()}
+                aria-label="Drag to reorder note"
+                className="p-1 text-[#8A968F] opacity-40 sm:opacity-0 group-hover:opacity-75 hover:opacity-100 hover:text-[#2D4739] transition-opacity cursor-grab active:cursor-grabbing touch-none rounded-md"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
+
+          {/* Subtle Content Preview */}
+          <p className="text-xs text-[#5C6861] line-clamp-2 leading-relaxed mt-2 font-sans">
+            {preview}
+          </p>
         </div>
 
-        <p className="text-[11px] text-[#5C6861] line-clamp-2 leading-relaxed mb-2.5 font-sans">
-          {preview}
-        </p>
-
-        <div className="flex items-center justify-between text-[10px] text-[#8A968F]">
-          <span className="inline-flex items-center gap-1">
+        {/* Footer: Updated Time, Tags & Category */}
+        <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#E4E3DC]/80 text-[10px] text-[#8A968F]">
+          <span className="inline-flex items-center gap-1 shrink-0">
             <Clock className="w-2.5 h-2.5" />
             {formatDate(note.updated_at)}
           </span>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5 min-w-0">
             {note.tags && note.tags.length > 0 && (
-              <span className="hidden sm:inline-flex items-center gap-0.5 text-[#5C6861]">
-                <Tag className="w-2.5 h-2.5" />
-                {note.tags[0]}
-                {note.tags.length > 1 && ` +${note.tags.length - 1}`}
+              <span className="inline-flex items-center gap-0.5 text-[#5C6861] truncate max-w-[90px]">
+                <Tag className="w-2.5 h-2.5 shrink-0" />
+                <span className="truncate">{note.tags[0]}</span>
+                {note.tags.length > 1 && (
+                  <span className="shrink-0">+{note.tags.length - 1}</span>
+                )}
               </span>
             )}
-            <span className="px-1.5 py-0.5 rounded bg-[#E8EFE8] text-[#23392D] font-medium">
+            <span className="px-2 py-0.5 rounded-full bg-[#E8EFE8] text-[#23392D] font-medium shrink-0">
               {note.category || 'General'}
             </span>
           </div>
@@ -161,7 +168,13 @@ const SortableNoteItem: React.FC<SortableNoteItemProps> = ({
 }
 
 export const NotesView: React.FC = () => {
-  const { searchQuery, activeFilter, headerActionTrigger } = useUI()
+  const {
+    searchQuery,
+    activeFilter,
+    headerActionTrigger,
+    setIsNoteFullscreen,
+    notesResetTrigger,
+  } = useUI()
   const {
     notes,
     isLoading,
@@ -177,20 +190,20 @@ export const NotesView: React.FC = () => {
   } = useNotes()
 
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
-  const [mobileShowEditor, setMobileShowEditor] = useState<boolean>(false)
 
-  // Track headerActionTrigger to create note when rapid add is clicked
+  // Track headerActionTrigger and notesResetTrigger
   const lastActionTriggerRef = useRef(headerActionTrigger)
+  const lastNotesResetRef = useRef(notesResetTrigger)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 1,
+        distance: 5,
       },
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
-        delay: 50,
+        delay: 120,
         tolerance: 5,
       },
     }),
@@ -200,9 +213,9 @@ export const NotesView: React.FC = () => {
   )
 
   // Clean note content preview (strip markdown symbols)
-  const getCleanPreview = (content: string): string => {
+  const getCleanPreview = useCallback((content: string): string => {
     if (!content) return 'No additional text'
-    return content
+    const cleaned = content
       .replace(/^#+\s+/gm, '') // Remove heading markers
       .replace(/^[-*]\s*\[[ xX]\]\s*/gm, '') // Remove checkbox markers
       .replace(/^[-*]\s+/gm, '') // Remove list markers
@@ -211,7 +224,8 @@ export const NotesView: React.FC = () => {
       .replace(/[*_`#]/g, '') // Remove styling chars
       .replace(/\n+/g, ' ') // Flatten newlines
       .trim()
-  }
+    return cleaned || 'No additional text'
+  }, [])
 
   // Filter notes based on searchQuery and activeFilter
   const filteredNotes = useMemo(() => {
@@ -244,14 +258,35 @@ export const NotesView: React.FC = () => {
     })
   }, [notes, searchQuery, activeFilter])
 
-  // Active selected note
+  // Active expanded note (null when browsing the All Notes grid)
   const selectedNote = useMemo(() => {
-    if (selectedNoteId) {
-      const found = notes.find((n) => n.id === selectedNoteId)
-      if (found) return found
+    if (!selectedNoteId) return null
+    return notes.find((n) => n.id === selectedNoteId) || null
+  }, [notes, selectedNoteId])
+
+  // Keep layout fullscreen flag synchronized with whether a note is currently expanded
+  useEffect(() => {
+    setIsNoteFullscreen(Boolean(selectedNote))
+  }, [selectedNote, setIsNoteFullscreen])
+
+  // Reset fullscreen state on unmount
+  useEffect(() => {
+    return () => {
+      setIsNoteFullscreen(false)
     }
-    return filteredNotes[0] || null
-  }, [notes, selectedNoteId, filteredNotes])
+  }, [setIsNoteFullscreen])
+
+  // Return to grid when "All Notes" nav item is clicked
+  useEffect(() => {
+    if (notesResetTrigger > lastNotesResetRef.current) {
+      lastNotesResetRef.current = notesResetTrigger
+      if (selectedNoteId) {
+        flushPendingSave().finally(() => {
+          setSelectedNoteId(null)
+        })
+      }
+    }
+  }, [notesResetTrigger, selectedNoteId, flushPendingSave])
 
   // Create new note action
   const handleCreateNewNote = useCallback(
@@ -267,7 +302,6 @@ export const NotesView: React.FC = () => {
       })
       if (newNote) {
         setSelectedNoteId(newNote.id)
-        setMobileShowEditor(true)
       }
     },
     [flushPendingSave, createNote, activeFilter]
@@ -284,16 +318,17 @@ export const NotesView: React.FC = () => {
   const handleSelectNote = async (note: Note) => {
     await flushPendingSave()
     setSelectedNoteId(note.id)
-    setMobileShowEditor(true)
+  }
+
+  const handleBackToGrid = async () => {
+    await flushPendingSave()
+    setSelectedNoteId(null)
   }
 
   const handleDelete = async (id: string) => {
     const success = await deleteNote(id)
-    if (success) {
-      if (selectedNoteId === id) {
-        setSelectedNoteId(null)
-        setMobileShowEditor(false)
-      }
+    if (success && selectedNoteId === id) {
+      setSelectedNoteId(null)
     }
     return success
   }
@@ -307,137 +342,103 @@ export const NotesView: React.FC = () => {
     [reorderNotes, filteredNotes]
   )
 
+  // Full-screen expanded view for the selected note
+  if (selectedNote) {
+    return (
+      <div className="h-full w-full flex flex-col bg-[#FBFBF9] overflow-hidden">
+        <NoteEditor
+          key={selectedNote.id}
+          note={selectedNote}
+          saveStatus={saveStatus}
+          onSaveDebounced={saveNoteDebounced}
+          onSaveImmediate={updateNote}
+          onTogglePin={togglePin}
+          onDeleteNote={handleDelete}
+          onBack={handleBackToGrid}
+        />
+      </div>
+    )
+  }
+
+  // All Notes card grid view
   return (
-    <div className="h-full flex flex-col md:flex-row bg-[#FBFBF9] overflow-hidden">
-      {/* 
-        Notes List Pane:
-        - Visible on desktop always.
-        - On mobile, visible when mobileShowEditor is false.
-      */}
-      <div
-        className={`w-full md:w-80 lg:w-96 md:shrink-0 border-b md:border-b-0 md:border-r border-[#E4E3DC] bg-[#FBFBF9] flex flex-col h-full ${
-          mobileShowEditor ? 'hidden md:flex' : 'flex'
-        }`}
-      >
-        {/* Subheader summary bar */}
-        <div className="px-4 py-3 border-b border-[#E4E3DC] flex items-center justify-between text-xs text-[#5C6861] shrink-0 bg-[#F4F3EE]/50">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-[#19221C]">
-              {filteredNotes.length} {filteredNotes.length === 1 ? 'note' : 'notes'}
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Subheader summary bar */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-[#5C6861] min-w-0">
+          <span className="font-semibold text-sm text-[#19221C]">
+            {filteredNotes.length} {filteredNotes.length === 1 ? 'Note' : 'Notes'}
+          </span>
+          {activeFilter !== 'all' && (
+            <span className="px-2 py-0.5 rounded-full bg-[#E8EFE8] text-[#23392D] text-[11px] font-medium capitalize">
+              {activeFilter}
             </span>
-            {searchQuery && (
-              <span className="text-[10px] text-[#8A968F] truncate max-w-[120px]">
-                matching &quot;{searchQuery}&quot;
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => handleCreateNewNote()}
-            className="flex items-center gap-1 px-2 py-1 rounded-md bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-[11px] font-medium transition cursor-pointer"
-          >
-            <Plus className="w-3 h-3" />
-            <span>New Note</span>
-          </button>
-        </div>
-
-        {/* Error notification banner */}
-        {error && (
-          <div className="p-3 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span className="truncate">{error}</span>
-          </div>
-        )}
-
-        {/* Note List Scroll Container */}
-        <div className="overflow-y-auto flex-1">
-          {isLoading && notes.length === 0 ? (
-            <div className="p-12 flex flex-col items-center justify-center text-xs text-[#5C6861] gap-2">
-              <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
-              <span>Loading your notes...</span>
-            </div>
-          ) : filteredNotes.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#5C6861] space-y-3">
-              <p>No notes found.</p>
-              <button
-                type="button"
-                onClick={() => handleCreateNewNote()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E8EFE8] text-[#23392D] hover:bg-[#dbe7db] font-medium text-xs transition cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create first note</span>
-              </button>
-            </div>
-          ) : (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={filteredNotes.map((n) => n.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="divide-y divide-[#E4E3DC]">
-                  {filteredNotes.map((note) => (
-                    <SortableNoteItem
-                      key={note.id}
-                      note={note}
-                      isSelected={selectedNote?.id === note.id}
-                      onSelect={handleSelectNote}
-                      getCleanPreview={getCleanPreview}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-            </DndContext>
+          )}
+          {searchQuery && (
+            <span className="text-xs text-[#8A968F] truncate max-w-[180px] sm:max-w-xs">
+              matching &quot;{searchQuery}&quot;
+            </span>
           )}
         </div>
       </div>
 
-      {/* 
-        Editor Pane:
-        - Visible on desktop always.
-        - On mobile, visible when mobileShowEditor is true.
-      */}
-      <div
-        className={`flex-1 flex flex-col h-full overflow-hidden bg-[#FBFBF9] ${
-          !mobileShowEditor ? 'hidden md:flex' : 'flex'
-        }`}
-      >
-        {selectedNote ? (
-          <NoteEditor
-            key={selectedNote.id}
-            note={selectedNote}
-            saveStatus={saveStatus}
-            onSaveDebounced={saveNoteDebounced}
-            onSaveImmediate={updateNote}
-            onTogglePin={togglePin}
-            onDeleteNote={handleDelete}
-            onBack={() => setMobileShowEditor(false)}
-          />
-        ) : (
-          <div className="h-full flex items-center justify-center p-8 text-center text-[#5C6861]">
-            <div className="flex flex-col items-center gap-3 max-w-xs">
-              <div className="w-12 h-12 rounded-2xl bg-[#F4F3EE] border border-[#E4E3DC] flex items-center justify-center text-[#4E6E58]">
-                <FileText className="w-6 h-6" />
-              </div>
-              <h3 className="font-semibold text-sm text-[#19221C]">No Note Selected</h3>
-              <p className="text-xs text-[#5C6861]">
-                Choose a note from the left pane or create a new entry to begin.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleCreateNewNote()}
-                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create New Note</span>
-              </button>
-            </div>
+      {/* Error notification banner */}
+      {error && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span className="truncate">{error}</span>
+        </div>
+      )}
+
+      {/* Notes Grid / Loading / Empty states */}
+      {isLoading && notes.length === 0 ? (
+        <div className="py-24 flex flex-col items-center justify-center text-xs text-[#5C6861] gap-2.5">
+          <Loader2 className="w-5 h-5 animate-spin text-[#2D4739]" />
+          <span>Loading your notes...</span>
+        </div>
+      ) : filteredNotes.length === 0 ? (
+        <div className="py-20 flex flex-col items-center justify-center text-center text-[#5C6861]">
+          <div className="w-12 h-12 rounded-2xl bg-[#F4F3EE] border border-[#E4E3DC] flex items-center justify-center text-[#4E6E58] mb-3">
+            <FileText className="w-6 h-6" />
           </div>
-        )}
-      </div>
+          <h3 className="font-semibold text-sm text-[#19221C]">No notes found</h3>
+          <p className="text-xs text-[#5C6861] mt-1 max-w-xs">
+            {searchQuery || activeFilter !== 'all'
+              ? 'Try clearing your search or switching category filters.'
+              : 'Create your first note to see it appear here.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => handleCreateNewNote()}
+            className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition shadow-xs active:scale-95 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Note</span>
+          </button>
+        </div>
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={filteredNotes.map((n) => n.id)}
+            strategy={rectSortingStrategy}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
+              {filteredNotes.map((note) => (
+                <SortableNoteCard
+                  key={note.id}
+                  note={note}
+                  onSelect={handleSelectNote}
+                  getCleanPreview={getCleanPreview}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      )}
     </div>
   )
 }

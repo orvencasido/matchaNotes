@@ -17,7 +17,7 @@ const MOBILE_ITEMS: MobileNavItem[] = [
 ]
 
 export const MobileNav: React.FC = () => {
-  const { activeView, setActiveView } = useUI()
+  const { activeView, setActiveView, returnToNotesGrid } = useUI()
 
   return (
     <nav
@@ -36,7 +36,7 @@ export const MobileNav: React.FC = () => {
             role="tab"
             aria-selected={isActive}
             aria-label={item.label}
-            onClick={() => setActiveView(item.id)}
+            onClick={() => (item.id === 'notes' ? returnToNotesGrid() : setActiveView(item.id))}
             className={`flex-1 min-h-[48px] min-w-[48px] py-1 px-1 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all duration-150 cursor-pointer active:scale-90 ${
               isActive
                 ? 'text-[#2D4739]'

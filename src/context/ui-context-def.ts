@@ -13,6 +13,10 @@ export interface UIContextType {
   toggleSidebar: () => void
   headerActionTrigger: number
   triggerHeaderAction: () => void
+  isNoteFullscreen: boolean
+  setIsNoteFullscreen: (isFullscreen: boolean) => void
+  notesResetTrigger: number
+  returnToNotesGrid: () => void
 }
 
 export const UIContext = createContext<UIContextType | undefined>(undefined)

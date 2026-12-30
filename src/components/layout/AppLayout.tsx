@@ -9,7 +9,7 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { activeView } = useUI()
+  const { activeView, isNoteFullscreen } = useUI()
   const isNotesView = activeView === 'notes'
 
   return (
@@ -19,8 +19,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
       {/* Main Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
-        {/* Header scoped exclusively to Notes view */}
-        {isNotesView && <Header />}
+        {/* Header scoped exclusively to Notes grid view (hidden when a note is expanded full-screen) */}
+        {isNotesView && !isNoteFullscreen && <Header />}
 
         {/* Main Scrollable View Area: Single scroll container with momentum scrolling and safe bottom clearance */}
         <main className="flex-1 overflow-y-auto overscroll-y-contain momentum-scroll pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0 focus:outline-none">
