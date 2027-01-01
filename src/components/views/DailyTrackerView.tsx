@@ -5,7 +5,6 @@ import {
   Pencil,
   Trash2,
   Lock,
-  CalendarCheck,
   Repeat,
   Loader2,
   Database,
@@ -355,39 +354,10 @@ export const DailyTrackerView: React.FC = () => {
   }
 
   return (
-    <div className="h-full overflow-y-auto momentum-scroll px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
-      <div className="max-w-5xl mx-auto space-y-4">
-        {/* Page Header */}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-[#19221C] flex items-center gap-2">
-            <CalendarCheck className="w-5 h-5 text-[#2D4739]" />
-            Daily-Do
-          </h1>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsGroupManagerOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] border border-[#E4E3DC] text-[#19221C] text-xs font-medium transition-colors cursor-pointer"
-              title="Manage groups"
-            >
-              <FolderCog className="w-3.5 h-3.5 text-[#4E6E58]" />
-              <span className="hidden sm:inline">Groups</span>
-            </button>
-            {!isSelectedFuture && (
-              <button
-                type="button"
-                onClick={handleOpenCreate}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors shadow-xs cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Task
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Group Filter Bar (filters both checklist & calendar) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Group Filter Pills & Manage Groups Toolbar */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
           <button
             type="button"
             onClick={() => setActiveGroupFilter('all')}
@@ -433,6 +403,17 @@ export const DailyTrackerView: React.FC = () => {
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsGroupManagerOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] border border-[#E4E3DC] text-[#19221C] text-xs font-medium transition-colors cursor-pointer shrink-0"
+          title="Manage groups"
+        >
+          <FolderCog className="w-3.5 h-3.5 text-[#4E6E58]" />
+          <span className="hidden sm:inline">Groups</span>
+        </button>
+      </div>
 
         {/* Pending Supabase Migration Notice */}
         {needsMigration && (
@@ -629,7 +610,6 @@ export const DailyTrackerView: React.FC = () => {
             />
           </div>
         </div>
-      </div>
 
       {/* Add / Edit Routine Modal */}
       {isModalOpen && !isSelectedFuture && (

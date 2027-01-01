@@ -2,8 +2,6 @@ import React, { useState, useMemo, useEffect, useRef } from 'react'
 import {
   GraduationCap,
   Plus,
-  Search,
-  X,
   ExternalLink,
   Pin,
   Clock,
@@ -82,7 +80,12 @@ const formatTargetDate = (dateStr: string): string => {
 }
 
 export const CoursesView: React.FC = () => {
-  const { coursesResetTrigger } = useUI()
+  const {
+    coursesResetTrigger,
+    searchQuery,
+    headerActionTrigger,
+    setIsNoteFullscreen,
+  } = useUI()
   const {
     courses,
     isLoading,
@@ -98,12 +101,12 @@ export const CoursesView: React.FC = () => {
 
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
 
   const lastResetRef = useRef(coursesResetTrigger)
+  const lastActionTriggerRef = useRef(headerActionTrigger)
 
-  // Return to dashboard when "Course Tracker" nav item is clicked
+  // Return to dashboard when "Course Tracker" nav item or Android Back is triggered
   useEffect(() => {
     if (coursesResetTrigger > lastResetRef.current) {
       lastResetRef.current = coursesResetTrigger
@@ -115,10 +118,25 @@ export const CoursesView: React.FC = () => {
     }
   }, [coursesResetTrigger, selectedCourseId, flushPendingSave])
 
+  // Respond to rapid "+ Add Course" button in unified Header
+  useEffect(() => {
+    if (headerActionTrigger > lastActionTriggerRef.current) {
+      lastActionTriggerRef.current = headerActionTrigger
+      queueMicrotask(() => {
+        setShowAddModal(true)
+      })
+    }
+  }, [headerActionTrigger])
+
   const selectedCourse = useMemo(() => {
     if (!selectedCourseId) return null
     return courses.find((c) => c.id === selectedCourseId) || null
   }, [courses, selectedCourseId])
+
+  useEffect(() => {
+    setIsNoteFullscreen(Boolean(selectedCourse))
+    return () => setIsNoteFullscreen(false)
+  }, [selectedCourse, setIsNoteFullscreen])
 
   // Dashboard metrics
   const stats = useMemo(() => {
@@ -205,21 +223,26 @@ export const CoursesView: React.FC = () => {
 
   // Course Tracker Main Dashboard
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-8 lg:pt-10 pb-8 space-y-6">
-      {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E3DC] pb-4">
-        <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
-          Course Tracker
-        </h1>
-
-        <button
-          type="button"
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition cursor-pointer self-start sm:self-auto shadow-xs active:scale-95"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Course</span>
-        </button>
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Status Filter Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        {STATUS_FILTERS.map((filter) => {
+          const active = statusFilter === filter.id
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              onClick={() => setStatusFilter(filter.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0 ${
+                active
+                  ? 'bg-[#2D4739] text-[#FBFBF9] shadow-xs'
+                  : 'bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#5C6861] hover:text-[#19221C] border border-[#E4E3DC]'
+              }`}
+            >
+              {filter.label}
+            </button>
+          )
+        })}
       </div>
 
       {/* Overview Stats Strip */}
@@ -271,50 +294,6 @@ export const CoursesView: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Filter Pills + Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          {STATUS_FILTERS.map((filter) => {
-            const active = statusFilter === filter.id
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => setStatusFilter(filter.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer shrink-0 ${
-                  active
-                    ? 'bg-[#2D4739] text-[#FBFBF9] shadow-xs'
-                    : 'bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#5C6861] hover:text-[#19221C] border border-[#E4E3DC]'
-                }`}
-              >
-                {filter.label}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="relative flex items-center w-full md:w-64">
-          <Search className="w-3.5 h-3.5 text-[#5C6861] absolute left-3 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search courses..."
-            className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/25 outline-none transition"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 p-0.5 text-[#5C6861] hover:text-[#19221C] rounded cursor-pointer"
-              aria-label="Clear search"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          )}
-        </div>
-      </div>
 
       {/* Error banner */}
       {error && (

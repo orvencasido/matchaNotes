@@ -30,6 +30,9 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const [coursesResetTrigger, setCoursesResetTrigger] = useState<number>(0)
 
   const handleSetActiveView = (view: NavView) => {
+    if (view !== activeView) {
+      setSearchQuery('')
+    }
     setActiveView(view)
     if (view !== 'notes') {
       setIsNoteFullscreen(false)
@@ -37,12 +40,18 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   }
 
   const returnToNotesGrid = () => {
+    if (activeView !== 'notes') {
+      setSearchQuery('')
+    }
     setActiveView('notes')
     setIsNoteFullscreen(false)
     setNotesResetTrigger((prev) => prev + 1)
   }
 
   const returnToCoursesDashboard = () => {
+    if (activeView !== 'courses') {
+      setSearchQuery('')
+    }
     setActiveView('courses')
     setIsNoteFullscreen(false)
     setCoursesResetTrigger((prev) => prev + 1)
