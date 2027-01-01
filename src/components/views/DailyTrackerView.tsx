@@ -60,7 +60,7 @@ export const DailyTrackerView: React.FC = () => {
   const [viewYear, setViewYear] = useState<number>(todayObj.getFullYear())
   const [viewMonth, setViewMonth] = useState<number>(todayObj.getMonth())
   const [activeGroupFilter, setActiveGroupFilter] = useState<GroupFilterValue>('all')
-  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isGroupManagerOpen, setIsGroupManagerOpen] = useState(false)
@@ -177,7 +177,7 @@ export const DailyTrackerView: React.FC = () => {
   )
 
   const toggleSectionCollapse = (key: string) => {
-    setCollapsedSections((prev) => ({ ...prev, [key]: !prev[key] }))
+    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }))
   }
 
   const handleSelectDate = (dateKey: string) => {
@@ -432,168 +432,172 @@ export const DailyTrackerView: React.FC = () => {
         )}
 
         {/* Main 2-Column Layout: Tasks FIRST (Top on Mobile, Left on Desktop) -> Calendar SECOND (Bottom on Mobile, Right on Desktop) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-          {/* Selected Day Checklist Card */}
-          <section
-            className="lg:col-span-5 bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col"
-            aria-label="Daily-Do checklist"
-          >
-            {/* Checklist Header */}
-            <div className="flex items-start justify-between gap-2 mb-3">
-              <div className="min-w-0">
-                <h2 className="text-base font-semibold text-[#19221C] leading-tight">
-                  {heading.primary}
-                </h2>
-                <p className="text-xs text-[#5C6861] mt-0.5 flex items-center gap-1.5 flex-wrap">
-                  <span>{heading.secondary}</span>
-                  {activeGroupName && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E8EFE8] text-[#23392D] text-[10px] font-medium">
-                      <Folder className="w-2.5 h-2.5" />
-                      {activeGroupName}
-                    </span>
-                  )}
-                </p>
-              </div>
-              {!isSelectedFuture && daySummary.total > 0 && (
-                <span
-                  className={`px-2.5 py-1 rounded-full text-xs font-mono font-medium shrink-0 ${
-                    daySummary.percentage === 100
-                      ? 'bg-[#2D4739] text-[#FBFBF9]'
-                      : 'bg-[#E8EFE8] text-[#23392D]'
-                  }`}
-                >
-                  {daySummary.completed}/{daySummary.total} · {daySummary.percentage}%
-                </span>
-              )}
-            </div>
-
-            {/* Progress Bar (present & past only) */}
-            {!isSelectedFuture && daySummary.total > 0 && (
-              <div className="w-full h-2 rounded-full bg-[#F4F3EE] overflow-hidden mb-4">
-                <div
-                  className="h-full rounded-full bg-[#2D4739] transition-all duration-300"
-                  style={{ width: `${daySummary.percentage}%` }}
-                />
-              </div>
-            )}
-
-            {/* Future Date Read-Only Notice */}
-            {isSelectedFuture && (
-              <div className="mb-4 p-2.5 px-3 rounded-xl bg-[#F4F3EE] border border-dashed border-[#d6d4cb] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Lock className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
-                  <span className="text-xs text-[#5C6861]">Future · Read-only</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          {/* Selected Day Checklist Card (fixed height matching calendar on desktop, internal scroll) */}
+          <div className="lg:col-span-5 lg:relative">
+            <section
+              className="h-[380px] sm:h-[420px] lg:h-auto lg:absolute lg:inset-0 bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col overflow-hidden"
+              aria-label="Daily-Do checklist"
+            >
+              {/* Checklist Header */}
+              <div className="shrink-0 flex items-start justify-between gap-2 mb-3">
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-[#19221C] leading-tight">
+                    {heading.primary}
+                  </h2>
+                  <p className="text-xs text-[#5C6861] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span>{heading.secondary}</span>
+                    {activeGroupName && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E8EFE8] text-[#23392D] text-[10px] font-medium">
+                        <Folder className="w-2.5 h-2.5" />
+                        {activeGroupName}
+                      </span>
+                    )}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleJumpToToday}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#2D4739] text-[#FBFBF9] hover:bg-[#23392D] transition-colors shrink-0 cursor-pointer"
-                >
-                  Today
-                </button>
-              </div>
-            )}
-
-            {/* Task List (Grouped collapsible sections or flat list) */}
-            {isLoading ? (
-              <div className="py-10 flex items-center justify-center text-[#5C6861] gap-2 text-xs">
-                <Loader2 className="w-4 h-4 animate-spin text-[#2D4739]" />
-                Loading...
-              </div>
-            ) : dayTasks.length === 0 ? (
-              <div className="py-8 px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
-                <p className="text-xs font-medium text-[#5C6861]">
-                  {searchQuery
-                    ? 'No matching tasks'
-                    : activeGroupName
-                      ? `No tasks in "${activeGroupName}"`
-                      : 'No tasks for this day'}
-                </p>
-                {!isSelectedFuture && !searchQuery && (
-                  <button
-                    type="button"
-                    onClick={handleOpenCreate}
-                    className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors cursor-pointer"
+                {!isSelectedFuture && daySummary.total > 0 && (
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-xs font-mono font-medium shrink-0 ${
+                      daySummary.percentage === 100
+                        ? 'bg-[#2D4739] text-[#FBFBF9]'
+                        : 'bg-[#E8EFE8] text-[#23392D]'
+                    }`}
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Task
-                  </button>
+                    {daySummary.completed}/{daySummary.total} · {daySummary.percentage}%
+                  </span>
                 )}
               </div>
-            ) : groupedSections.length === 1 && groupedSections[0].key === '__flat__' ? (
-              <ul className="space-y-2">{groupedSections[0].tasks.map(renderTaskRow)}</ul>
-            ) : (
-              <div className="space-y-3">
-                {groupedSections.map((section) => {
-                  const isCollapsed = Boolean(collapsedSections[section.key])
-                  const sectionCompleted = isSelectedFuture
-                    ? 0
-                    : section.tasks.reduce(
-                        (acc, t) => acc + (isCompletedOnDate(t.id, selectedDateKey) ? 1 : 0),
-                        0
-                      )
-                  const sectionDoneAll =
-                    !isSelectedFuture &&
-                    section.tasks.length > 0 &&
-                    sectionCompleted === section.tasks.length
 
-                  return (
-                    <div
-                      key={section.key}
-                      className="rounded-xl border border-[#E4E3DC]/90 bg-[#FBFBF9] overflow-hidden"
-                    >
+              {/* Progress Bar (present & past only) */}
+              {!isSelectedFuture && daySummary.total > 0 && (
+                <div className="shrink-0 w-full h-2 rounded-full bg-[#F4F3EE] overflow-hidden mb-4">
+                  <div
+                    className="h-full rounded-full bg-[#2D4739] transition-all duration-300"
+                    style={{ width: `${daySummary.percentage}%` }}
+                  />
+                </div>
+              )}
+
+              {/* Future Date Read-Only Notice */}
+              {isSelectedFuture && (
+                <div className="shrink-0 mb-4 p-2.5 px-3 rounded-xl bg-[#F4F3EE] border border-dashed border-[#d6d4cb] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Lock className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
+                    <span className="text-xs text-[#5C6861]">Future · Read-only</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleJumpToToday}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#2D4739] text-[#FBFBF9] hover:bg-[#23392D] transition-colors shrink-0 cursor-pointer"
+                  >
+                    Today
+                  </button>
+                </div>
+              )}
+
+              {/* Scrollable Task List Area */}
+              <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll pr-0.5">
+                {isLoading ? (
+                  <div className="h-full flex items-center justify-center text-[#5C6861] gap-2 text-xs">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#2D4739]" />
+                    Loading...
+                  </div>
+                ) : dayTasks.length === 0 ? (
+                  <div className="h-full min-h-[160px] flex flex-col items-center justify-center px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
+                    <p className="text-xs font-medium text-[#5C6861]">
+                      {searchQuery
+                        ? 'No matching tasks'
+                        : activeGroupName
+                          ? `No tasks in "${activeGroupName}"`
+                          : 'No tasks for this day'}
+                    </p>
+                    {!isSelectedFuture && !searchQuery && (
                       <button
                         type="button"
-                        onClick={() => toggleSectionCollapse(section.key)}
-                        className="w-full px-3 py-2.5 flex items-center justify-between gap-2 bg-[#F4F3EE]/70 hover:bg-[#ECEAE3]/70 transition-colors cursor-pointer"
-                        aria-expanded={!isCollapsed}
+                        onClick={handleOpenCreate}
+                        className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors cursor-pointer"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          {isCollapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
-                          )}
-                          <Folder className="w-3.5 h-3.5 text-[#4E6E58] shrink-0" />
-                          <span className="text-xs font-semibold text-[#19221C] truncate">
-                            {section.label}
-                          </span>
-                        </div>
-
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 ${
-                            sectionDoneAll
-                              ? 'bg-[#2D4739] text-[#FBFBF9]'
-                              : 'bg-[#E8EFE8] text-[#23392D]'
-                          }`}
-                        >
-                          {isSelectedFuture
-                            ? `${section.tasks.length}`
-                            : `${sectionCompleted}/${section.tasks.length}`}
-                        </span>
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Task
                       </button>
+                    )}
+                  </div>
+                ) : groupedSections.length === 1 && groupedSections[0].key === '__flat__' ? (
+                  <ul className="space-y-2">{groupedSections[0].tasks.map(renderTaskRow)}</ul>
+                ) : (
+                  <div className="space-y-2.5">
+                    {groupedSections.map((section) => {
+                      const isCollapsed = !searchQuery.trim() && !expandedSections[section.key]
+                      const sectionCompleted = isSelectedFuture
+                        ? 0
+                        : section.tasks.reduce(
+                            (acc, t) => acc + (isCompletedOnDate(t.id, selectedDateKey) ? 1 : 0),
+                            0
+                          )
+                      const sectionDoneAll =
+                        !isSelectedFuture &&
+                        section.tasks.length > 0 &&
+                        sectionCompleted === section.tasks.length
 
-                      {!isCollapsed && (
-                        <ul className="p-2 space-y-2">{section.tasks.map(renderTaskRow)}</ul>
-                      )}
-                    </div>
-                  )
-                })}
+                      return (
+                        <div
+                          key={section.key}
+                          className="rounded-xl border border-[#E4E3DC]/90 bg-[#FBFBF9] overflow-hidden"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleSectionCollapse(section.key)}
+                            className="w-full px-3 py-2.5 flex items-center justify-between gap-2 bg-[#F4F3EE]/70 hover:bg-[#ECEAE3]/70 transition-colors cursor-pointer"
+                            aria-expanded={!isCollapsed}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              {isCollapsed ? (
+                                <ChevronRight className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
+                              )}
+                              <Folder className="w-3.5 h-3.5 text-[#4E6E58] shrink-0" />
+                              <span className="text-xs font-semibold text-[#19221C] truncate">
+                                {section.label}
+                              </span>
+                            </div>
+
+                            <span
+                              className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 ${
+                                sectionDoneAll
+                                  ? 'bg-[#2D4739] text-[#FBFBF9]'
+                                  : 'bg-[#E8EFE8] text-[#23392D]'
+                              }`}
+                            >
+                              {isSelectedFuture
+                                ? `${section.tasks.length}`
+                                : `${sectionCompleted}/${section.tasks.length}`}
+                            </span>
+                          </button>
+
+                          {!isCollapsed && (
+                            <ul className="p-2 space-y-2">{section.tasks.map(renderTaskRow)}</ul>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
-            )}
 
-            {/* Quick Add button at bottom of checklist (present & past only) */}
-            {!isSelectedFuture && dayTasks.length > 0 && (
-              <button
-                type="button"
-                onClick={handleOpenCreate}
-                className="mt-3 w-full py-2.5 px-3 rounded-xl border border-dashed border-[#d5d4cb] hover:border-[#2D4739] hover:bg-[#E8EFE8]/50 text-xs font-medium text-[#5C6861] hover:text-[#23392D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add task
-              </button>
-            )}
-          </section>
+              {/* Quick Add button pinned at bottom of checklist (present & past only) */}
+              {!isSelectedFuture && dayTasks.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreate}
+                  className="shrink-0 mt-3 w-full py-2.5 px-3 rounded-xl border border-dashed border-[#d5d4cb] hover:border-[#2D4739] hover:bg-[#E8EFE8]/50 text-xs font-medium text-[#5C6861] hover:text-[#23392D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add task
+                </button>
+              )}
+            </section>
+          </div>
 
           {/* Monthly Heatmap Calendar */}
           <div className="lg:col-span-7">
