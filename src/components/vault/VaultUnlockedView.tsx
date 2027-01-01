@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -15,10 +15,8 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
-  Search,
   Plus,
   Lock,
-  Shield,
   KeyRound,
   X,
   ShieldAlert,
@@ -29,6 +27,7 @@ import {
   ChevronsUp,
 } from 'lucide-react'
 import { useVault } from '@/hooks/useVault'
+import { useUI } from '@/hooks/useUI'
 import { VaultCard } from './VaultCard'
 import { VaultItemModal } from './VaultItemModal'
 import { PasswordGeneratorModal } from './PasswordGeneratorModal'
@@ -44,6 +43,7 @@ type FilterOption = 'All' | VaultCategory
 const FILTER_PILLS: FilterOption[] = ['All', 'Accounts', 'Passwords', 'Cards', 'Notes']
 
 export const VaultUnlockedView: React.FC = () => {
+  const { searchQuery, headerActionTrigger } = useUI()
   const {
     items,
     lockVault,
@@ -56,7 +56,6 @@ export const VaultUnlockedView: React.FC = () => {
     clearError,
   } = useVault()
 
-  const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<FilterOption>('All')
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
 
@@ -64,6 +63,17 @@ export const VaultUnlockedView: React.FC = () => {
   const [isItemModalOpen, setIsItemModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<DecryptedVaultItem | null>(null)
   const [isGeneratorOpen, setIsGeneratorOpen] = useState(false)
+
+  const lastActionTriggerRef = useRef(headerActionTrigger)
+  useEffect(() => {
+    if (headerActionTrigger > lastActionTriggerRef.current) {
+      lastActionTriggerRef.current = headerActionTrigger
+      queueMicrotask(() => {
+        setEditingItem(null)
+        setIsItemModalOpen(true)
+      })
+    }
+  }, [headerActionTrigger])
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -237,72 +247,78 @@ export const VaultUnlockedView: React.FC = () => {
   )
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-6 lg:pt-8 pb-8 sm:pb-12 space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E4E3DC]">
-        {/* Title */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#E8EFE8] border border-[#d2dfd2] text-[#2D4739] flex items-center justify-center shadow-2xs shrink-0">
-            <Shield className="w-5 h-5" />
-          </div>
-          <h1 className="text-lg font-bold text-[#19221C] tracking-tight">
-            Vault
-          </h1>
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Toolbar: Category Pills & Vault Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Category Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar min-w-0">
+          {FILTER_PILLS.map((pill) => {
+            const count = categoryCounts[pill] || 0
+            const isActive = activeFilter === pill
+            return (
+              <button
+                key={pill}
+                type="button"
+                onClick={() => setActiveFilter(pill)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'bg-[#2D4739] text-[#FBFBF9] shadow-2xs'
+                    : 'bg-[#F4F3EE] text-[#5C6861] hover:bg-[#ECEAE3] hover:text-[#19221C] border border-[#E4E3DC]'
+                }`}
+              >
+                <span>{pill}</span>
+                <span
+                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                    isActive ? 'bg-[#3C5D4B] text-[#FBFBF9]' : 'bg-[#E4E3DC] text-[#5C6861]'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
         </div>
 
-        {/* Global Actions: 2x2 grid on mobile (< sm), clean toolbar on desktop (sm+) */}
-        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-          {/* Button 1: + New Item */}
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium shadow-xs transition-all cursor-pointer active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="truncate">New Item</span>
-          </button>
-
-          {/* Button 2: Lock Vault */}
-          <button
-            type="button"
-            onClick={lockVault}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-medium border border-rose-200 transition-all cursor-pointer active:scale-95 shadow-2xs"
-            title="Wipe keys and lock immediately"
-          >
-            <Lock className="w-3.5 h-3.5 text-rose-700" />
-            <span className="truncate">Lock Vault</span>
-          </button>
-
-          {/* Button 3: Password Generator */}
+        {/* Secondary Vault Actions */}
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
           <button
             type="button"
             onClick={() => setIsGeneratorOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#19221C] text-xs font-medium border border-[#E4E3DC] transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#19221C] text-xs font-medium border border-[#E4E3DC] transition-all cursor-pointer active:scale-95"
             title="Generate secure random password"
           >
             <KeyRound className="w-3.5 h-3.5 text-[#2D4739]" />
-            <span className="truncate">Password Generator</span>
+            <span>Generator</span>
           </button>
 
-          {/* Button 4: Collapse All / Expand All */}
           <button
             type="button"
             onClick={handleToggleAllGroups}
             disabled={allGroupNames.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#19221C] text-xs font-medium border border-[#E4E3DC] transition-all shadow-2xs active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#19221C] text-xs font-medium border border-[#E4E3DC] transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title={areAllCollapsed ? 'Expand all sections' : 'Collapse all sections'}
           >
             {areAllCollapsed ? (
               <>
                 <ChevronsDown className="w-3.5 h-3.5 text-[#2D4739]" />
-                <span className="truncate">Expand All</span>
+                <span className="hidden sm:inline">Expand</span>
               </>
             ) : (
               <>
                 <ChevronsUp className="w-3.5 h-3.5 text-[#2D4739]" />
-                <span className="truncate">Collapse All</span>
+                <span className="hidden sm:inline">Collapse</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={lockVault}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-medium border border-rose-200 transition-all cursor-pointer active:scale-95"
+            title="Wipe keys and lock immediately"
+          >
+            <Lock className="w-3.5 h-3.5 text-rose-700" />
+            <span>Lock</span>
           </button>
         </div>
       </div>
@@ -323,61 +339,6 @@ export const VaultUnlockedView: React.FC = () => {
           </button>
         </div>
       )}
-
-      {/* Filter Row: Search & Category Pills */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Search input */}
-        <div className="relative flex-1 max-w-md">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8A968F]">
-            <Search className="w-4 h-4" />
-          </div>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search titles, usernames, notes, groups..."
-            className="w-full pl-9 pr-9 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#8A968F] hover:text-[#19221C]"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar w-full sm:w-auto">
-          {FILTER_PILLS.map((pill) => {
-            const count = categoryCounts[pill] || 0
-            const isActive = activeFilter === pill
-            return (
-              <button
-                key={pill}
-                type="button"
-                onClick={() => setActiveFilter(pill)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#2D4739] text-[#FBFBF9] shadow-2xs'
-                    : 'bg-[#F4F3EE] text-[#5C6861] hover:bg-[#ECEAE3] hover:text-[#19221C] border border-[#E4E3DC]'
-                }`}
-              >
-                <span>{pill}</span>
-                <span
-                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
-                    isActive ? 'bg-[#3C5D4B] text-[#FBFBF9]' : 'bg-[#E4E3DC] text-[#5C6861]'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
 
       {/* Grouped Items List */}
       {groupedItems.length > 0 ? (

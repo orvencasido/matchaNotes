@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react'
+import React, { useState, useMemo, useRef, useEffect } from 'react'
 import {
   Upload,
   Image as ImageIcon,
@@ -6,13 +6,13 @@ import {
   Trash2,
   AlertCircle,
   File,
-  Search,
-  X,
 } from 'lucide-react'
 import { useMedia, type MediaItem } from '@/hooks/useMedia'
+import { useUI } from '@/hooks/useUI'
 import { LightboxModal } from '@/components/notes/LightboxModal'
 
 export const MediaView: React.FC = () => {
+  const { searchQuery, headerActionTrigger } = useUI()
   const {
     items,
     isLoading,
@@ -22,12 +22,22 @@ export const MediaView: React.FC = () => {
     deleteMedia,
   } = useMedia()
 
-  const [searchQuery, setSearchQuery] = useState('')
   const [isDragging, setIsDragging] = useState(false)
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const lastTriggerRef = useRef(headerActionTrigger)
+
+  // Respond to rapid Upload button in unified Header
+  useEffect(() => {
+    if (headerActionTrigger > lastTriggerRef.current) {
+      lastTriggerRef.current = headerActionTrigger
+      if (!isUploading) {
+        fileInputRef.current?.click()
+      }
+    }
+  }, [headerActionTrigger, isUploading])
 
   const formatFileSize = (bytes: number | null): string => {
     if (!bytes) return 'Unknown size'
@@ -80,7 +90,7 @@ export const MediaView: React.FC = () => {
     }
   }
 
-  // Filter media items using local searchQuery
+  // Filter media items using unified header searchQuery
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) return items
     const q = searchQuery.toLowerCase()
@@ -92,58 +102,21 @@ export const MediaView: React.FC = () => {
   }, [items, searchQuery])
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-10 pt-[max(1.5rem,calc(1.5rem+env(safe-area-inset-top,0px)))] sm:pt-8 lg:pt-10 pb-6 sm:pb-8 lg:pb-10 space-y-6">
-      {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E3DC] pb-4">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#19221C] tracking-tight">
-            Media Gallery
-          </h1>
-          <span className="text-xs text-[#8A968F] font-mono">
-            {items.length}
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      {/* Subheader summary bar (matches All Notes) */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-[#5C6861] min-w-0">
+          <span className="font-semibold text-sm text-[#19221C]">
+            {filteredItems.length} {filteredItems.length === 1 ? 'File' : 'Files'}
           </span>
-        </div>
-
-        {/* Upload Trigger Button */}
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2D4739] hover:bg-[#23392D] disabled:opacity-50 text-[#FBFBF9] text-xs font-medium transition cursor-pointer self-start sm:self-auto shadow-xs active:scale-95"
-        >
-          {isUploading ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <Upload className="w-3.5 h-3.5" />
+          {isUploading && (
+            <span className="inline-flex items-center gap-1 text-[#2D4739] font-medium">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Uploading...
+            </span>
           )}
-          <span>Upload</span>
-        </button>
+        </div>
       </div>
-
-      {/* Local search bar when items exist */}
-      {items.length > 0 && (
-        <div className="relative max-w-sm">
-          <Search className="w-3.5 h-3.5 text-[#8A968F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search media..."
-            className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-[#F4F3EE] hover:bg-[#ECEAE3]/70 focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#5C6861] hover:text-[#19221C] rounded transition cursor-pointer"
-              title="Clear search"
-              aria-label="Clear search"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Hidden File Input */}
       <input

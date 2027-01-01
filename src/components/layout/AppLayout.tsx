@@ -10,8 +10,7 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { activeView, isNoteFullscreen } = useUI()
-  const isNotesView = activeView === 'notes'
+  const { isNoteFullscreen } = useUI()
 
   return (
     <div className="h-dvh min-h-dvh w-full flex bg-[#FBFBF9] text-[#19221C] antialiased overflow-hidden select-text">
@@ -23,8 +22,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         {/* Subtle offline / syncing bar (hidden when online & synced) */}
         <SyncStatusBar />
 
-        {/* Header scoped exclusively to Notes grid view (hidden when a note is expanded full-screen) */}
-        {isNotesView && !isNoteFullscreen && <Header />}
+        {/* Unified Header across all feature pages (hidden in full-screen note/course editors) */}
+        {!isNoteFullscreen && <Header />}
 
         {/* Main Scrollable View Area: Single scroll container with momentum scrolling and safe bottom clearance */}
         <main className="flex-1 overflow-y-auto overscroll-y-contain momentum-scroll pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0 focus:outline-none">
