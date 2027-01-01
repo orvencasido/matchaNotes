@@ -1,9 +1,9 @@
-import type { Note, VaultConfig, VaultItem } from '@/types'
+import type { DailyTask, DailyTaskLog, Note, VaultConfig, VaultItem } from '@/types'
 
 const DB_NAME = 'matchanotes_offline_v1'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
-export type SyncEntity = 'notes' | 'vault_items'
+export type SyncEntity = 'notes' | 'vault_items' | 'daily_tasks' | 'daily_task_logs'
 export type SyncOperation = 'upsert' | 'delete'
 
 export interface SyncQueueItem {
@@ -41,6 +41,14 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('sync_queue')) {
         const queueStore = db.createObjectStore('sync_queue', { keyPath: 'id' })
         queueStore.createIndex('userId', 'userId', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('daily_tasks')) {
+        const tasksStore = db.createObjectStore('daily_tasks', { keyPath: 'id' })
+        tasksStore.createIndex('user_id', 'user_id', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('daily_task_logs')) {
+        const logsStore = db.createObjectStore('daily_task_logs', { keyPath: 'id' })
+        logsStore.createIndex('user_id', 'user_id', { unique: false })
       }
     }
 
@@ -209,6 +217,126 @@ export async function replaceCachedVaultItems(
         }
         for (const item of items) {
           store.put(item)
+        }
+      }
+
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch {
+    // Ignore
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Daily Tracker local cache (tasks & completion logs)
+// ---------------------------------------------------------------------------
+export async function getCachedDailyTasks(userId: string): Promise<DailyTask[]> {
+  try {
+    const db = await openDb()
+    return await new Promise<DailyTask[]>((resolve, reject) => {
+      const tx = db.transaction('daily_tasks', 'readonly')
+      const idx = tx.objectStore('daily_tasks').index('user_id')
+      const req = idx.getAll(userId)
+      req.onsuccess = () => resolve((req.result as DailyTask[]) || [])
+      req.onerror = () => reject(req.error)
+    })
+  } catch {
+    return []
+  }
+}
+
+export async function putCachedDailyTask(task: DailyTask): Promise<void> {
+  try {
+    await runTx('daily_tasks', 'readwrite', (store) => store.put(task))
+  } catch {
+    // Ignore cache write errors
+  }
+}
+
+export async function deleteCachedDailyTask(id: string): Promise<void> {
+  try {
+    await runTx('daily_tasks', 'readwrite', (store) => store.delete(id))
+  } catch {
+    // Ignore cache delete errors
+  }
+}
+
+export async function replaceCachedDailyTasks(userId: string, tasks: DailyTask[]): Promise<void> {
+  try {
+    const db = await openDb()
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('daily_tasks', 'readwrite')
+      const store = tx.objectStore('daily_tasks')
+      const idx = store.index('user_id')
+      const keysReq = idx.getAllKeys(userId)
+
+      keysReq.onsuccess = () => {
+        for (const key of keysReq.result) {
+          store.delete(key)
+        }
+        for (const task of tasks) {
+          store.put(task)
+        }
+      }
+
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+  } catch {
+    // Ignore
+  }
+}
+
+export async function getCachedDailyTaskLogs(userId: string): Promise<DailyTaskLog[]> {
+  try {
+    const db = await openDb()
+    return await new Promise<DailyTaskLog[]>((resolve, reject) => {
+      const tx = db.transaction('daily_task_logs', 'readonly')
+      const idx = tx.objectStore('daily_task_logs').index('user_id')
+      const req = idx.getAll(userId)
+      req.onsuccess = () => resolve((req.result as DailyTaskLog[]) || [])
+      req.onerror = () => reject(req.error)
+    })
+  } catch {
+    return []
+  }
+}
+
+export async function putCachedDailyTaskLog(log: DailyTaskLog): Promise<void> {
+  try {
+    await runTx('daily_task_logs', 'readwrite', (store) => store.put(log))
+  } catch {
+    // Ignore
+  }
+}
+
+export async function deleteCachedDailyTaskLog(id: string): Promise<void> {
+  try {
+    await runTx('daily_task_logs', 'readwrite', (store) => store.delete(id))
+  } catch {
+    // Ignore
+  }
+}
+
+export async function replaceCachedDailyTaskLogs(
+  userId: string,
+  logs: DailyTaskLog[]
+): Promise<void> {
+  try {
+    const db = await openDb()
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('daily_task_logs', 'readwrite')
+      const store = tx.objectStore('daily_task_logs')
+      const idx = store.index('user_id')
+      const keysReq = idx.getAllKeys(userId)
+
+      keysReq.onsuccess = () => {
+        for (const key of keysReq.result) {
+          store.delete(key)
+        }
+        for (const log of logs) {
+          store.put(log)
         }
       }
 

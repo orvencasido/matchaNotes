@@ -37,6 +37,8 @@ export const Header: React.FC = () => {
         return 'Notes'
       case 'todos':
         return 'To-Dos'
+      case 'tracker':
+        return 'Daily Tracker'
       case 'courses':
         return 'Course Tracker'
       case 'media':
@@ -52,6 +54,8 @@ export const Header: React.FC = () => {
     switch (activeView) {
       case 'todos':
         return 'New Task'
+      case 'tracker':
+        return 'New Routine'
       case 'courses':
         return 'Add Course'
       case 'media':

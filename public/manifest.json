@@ -1,7 +1,7 @@
 {
   "name": "MatchaNotes",
   "short_name": "MatchaNotes",
-  "description": "Serene personal notes, course tracker, and encrypted private vault",
+  "description": "Serene personal notes, daily routine tracker, course tracker, and encrypted private vault",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
