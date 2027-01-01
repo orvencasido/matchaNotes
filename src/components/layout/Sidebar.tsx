@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import {
   FileText,
-  CheckSquare,
+  // CheckSquare, // Temporarily hidden while To-Dos is paused
+  CalendarCheck,
   GraduationCap,
   Image as ImageIcon,
   Shield,
@@ -24,7 +25,8 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'notes', label: 'All Notes', icon: FileText },
-  { id: 'todos', label: 'To-Dos', icon: CheckSquare },
+  // { id: 'todos', label: 'To-Dos', icon: CheckSquare },
+  { id: 'tracker', label: 'Daily-Do', icon: CalendarCheck },
   { id: 'courses', label: 'Course Tracker', icon: GraduationCap },
   { id: 'media', label: 'Media Gallery', icon: ImageIcon },
   { id: 'vault', label: 'Encrypted Vault', icon: Shield, badge: 'PIN' },
