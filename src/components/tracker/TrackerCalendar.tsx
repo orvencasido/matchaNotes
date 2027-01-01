@@ -70,7 +70,7 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
   return (
     <section
       className="bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl p-4 sm:p-5 shadow-xs"
-      aria-label="Daily tracker monthly calendar"
+      aria-label="Daily-Do calendar"
     >
       {/* Month Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
@@ -78,18 +78,20 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
           <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#19221C] truncate">
             {formatMonthYear(year, monthIndex)}
           </h2>
-          <p className="text-[11px] text-[#5C6861] mt-0.5 flex items-center gap-1.5">
-            <span>{monthStats.activeDays} active {monthStats.activeDays === 1 ? 'day' : 'days'}</span>
-            {monthStats.perfectDays > 0 && (
-              <>
-                <span className="text-[#8A968F]">·</span>
-                <span className="inline-flex items-center gap-1 text-[#2D4739] font-medium">
-                  <Sparkles className="w-3 h-3" />
-                  {monthStats.perfectDays} perfect
-                </span>
-              </>
-            )}
-          </p>
+          {(monthStats.activeDays > 0 || monthStats.perfectDays > 0) && (
+            <p className="text-[11px] text-[#5C6861] mt-0.5 flex items-center gap-1.5">
+              <span>{monthStats.activeDays} active</span>
+              {monthStats.perfectDays > 0 && (
+                <>
+                  <span className="text-[#8A968F]">·</span>
+                  <span className="inline-flex items-center gap-1 text-[#2D4739] font-medium">
+                    <Sparkles className="w-3 h-3" />
+                    {monthStats.perfectDays} perfect
+                  </span>
+                </>
+              )}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -163,8 +165,8 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
               }`}
               title={
                 isFuture
-                  ? `${cell.dateKey} · Upcoming (${summary.total} scheduled)`
-                  : `${cell.dateKey} · ${summary.completed}/${summary.total} completed (${summary.percentage}%)`
+                  ? `${cell.dateKey}`
+                  : `${cell.dateKey} · ${summary.completed}/${summary.total} (${summary.percentage}%)`
               }
               aria-label={`${cell.dateKey}, ${summary.completed} of ${summary.total} completed`}
               aria-pressed={isSelected}
@@ -177,7 +179,6 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
                 {cell.dayNumber}
               </span>
 
-              {/* Subtle progress indicator */}
               {!isFuture && summary.total > 0 && (
                 <span
                   className={`text-[9px] font-mono leading-none hidden sm:inline ${
@@ -188,7 +189,6 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
                 </span>
               )}
 
-              {/* Mobile tiny dot when tasks exist */}
               {!isFuture && summary.total > 0 && (
                 <span
                   className={`sm:hidden w-1 h-1 rounded-full ${
@@ -203,7 +203,6 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
                 />
               )}
 
-              {/* Subtle today indicator dot */}
               {isToday && (
                 <span
                   className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
@@ -217,21 +216,16 @@ export const TrackerCalendar: React.FC<TrackerCalendarProps> = ({
       </div>
 
       {/* Heatmap Legend */}
-      <div className="mt-4 pt-3 border-t border-[#E4E3DC]/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C6861]">
-        <span className="text-[11px] text-[#8A968F]">
-          Tap a day to view checklist
-        </span>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-[#8A968F]">Less</span>
-          {LEGEND_SWATCHES.map((swatch) => (
-            <span
-              key={swatch.level}
-              title={swatch.label}
-              className={`w-3.5 h-3.5 rounded-[4px] ${swatch.bg}`}
-            />
-          ))}
-          <span className="text-[10px] text-[#8A968F]">More</span>
-        </div>
+      <div className="mt-4 pt-3 border-t border-[#E4E3DC]/70 flex items-center justify-end gap-1.5">
+        <span className="text-[10px] text-[#8A968F]">Less</span>
+        {LEGEND_SWATCHES.map((swatch) => (
+          <span
+            key={swatch.level}
+            title={swatch.label}
+            className={`w-3.5 h-3.5 rounded-[4px] ${swatch.bg}`}
+          />
+        ))}
+        <span className="text-[10px] text-[#8A968F]">More</span>
       </div>
     </section>
   )

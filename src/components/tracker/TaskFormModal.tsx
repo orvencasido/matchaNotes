@@ -194,14 +194,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       <div className="w-full sm:max-w-md bg-[#FBFBF9] border border-[#E4E3DC] rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E4E3DC]">
-          <div>
-            <h3 id="task-modal-title" className="text-sm font-semibold text-[#19221C]">
-              {editingTask ? 'Edit Routine / Task' : 'New Routine / Task'}
-            </h3>
-            <p className="text-[11px] text-[#5C6861] mt-0.5">
-              Starting from <span className="font-medium text-[#2D4739]">{activeDateKey}</span>
-            </p>
-          </div>
+          <h3 id="task-modal-title" className="text-sm font-semibold text-[#19221C]">
+            {editingTask ? 'Edit Task' : 'New Task'}
+          </h3>
           <button
             type="button"
             onClick={onClose}

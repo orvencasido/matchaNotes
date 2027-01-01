@@ -357,23 +357,18 @@ export const DailyTrackerView: React.FC = () => {
   return (
     <div className="h-full overflow-y-auto momentum-scroll px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
       <div className="max-w-5xl mx-auto space-y-4">
-        {/* Page Intro */}
+        {/* Page Header */}
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-[#19221C] flex items-center gap-2">
-              <CalendarCheck className="w-5 h-5 text-[#2D4739]" />
-              Daily Tracker
-            </h1>
-            <p className="text-xs text-[#5C6861] mt-0.5">
-              Track your daily routines — deeper green means more completed.
-            </p>
-          </div>
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-[#19221C] flex items-center gap-2">
+            <CalendarCheck className="w-5 h-5 text-[#2D4739]" />
+            Daily-Do
+          </h1>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsGroupManagerOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F4F3EE] hover:bg-[#ECEAE3] border border-[#E4E3DC] text-[#19221C] text-xs font-medium transition-colors cursor-pointer"
-              title="Manage routine groups"
+              title="Manage groups"
             >
               <FolderCog className="w-3.5 h-3.5 text-[#4E6E58]" />
               <span className="hidden sm:inline">Groups</span>
@@ -385,13 +380,13 @@ export const DailyTrackerView: React.FC = () => {
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors shadow-xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add Routine
+                Add Task
               </button>
             )}
           </div>
         </div>
 
-        {/* Group Filter Bar (filters both heatmap calendar & checklist) */}
+        {/* Group Filter Bar (filters both checklist & calendar) */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
@@ -402,7 +397,7 @@ export const DailyTrackerView: React.FC = () => {
                 : 'bg-[#F4F3EE] hover:bg-[#ECEAE3] text-[#5C6861] border border-[#E4E3DC]'
             }`}
           >
-            All Groups
+            All
           </button>
 
           {groups.map((group) => {
@@ -439,14 +434,13 @@ export const DailyTrackerView: React.FC = () => {
           )}
         </div>
 
-        {/* Pending Supabase Migration Notice (works locally offline in the meantime) */}
+        {/* Pending Supabase Migration Notice */}
         {needsMigration && (
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-xs text-[#5C6861]">
             <Database className="w-4 h-4 text-[#4E6E58] shrink-0 mt-0.5" />
-            <div>
-              <span className="font-medium text-[#19221C]">Saving locally on this device.</span>{' '}
-              Run the Daily Tracker SQL migrations (<code className="font-mono text-[11px] bg-[#ECEAE3] px-1 py-0.5 rounded">20261004000002</code> &amp; <code className="font-mono text-[11px] bg-[#ECEAE3] px-1 py-0.5 rounded">20261004000003</code>) on Supabase to enable cloud sync.
-            </div>
+            <span>
+              Local offline mode · Run migrations <code className="font-mono text-[11px] bg-[#ECEAE3] px-1 py-0.5 rounded">20261004000002</code> &amp; <code className="font-mono text-[11px] bg-[#ECEAE3] px-1 py-0.5 rounded">20261004000003</code> for cloud sync.
+            </span>
           </div>
         )}
 
@@ -456,27 +450,12 @@ export const DailyTrackerView: React.FC = () => {
           </div>
         )}
 
-        {/* Main 2-Column Layout: Calendar + Selected Day Checklist */}
+        {/* Main 2-Column Layout: Tasks FIRST (Top on Mobile, Left on Desktop) -> Calendar SECOND (Bottom on Mobile, Right on Desktop) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-          {/* Monthly Heatmap Calendar */}
-          <div className="lg:col-span-7">
-            <TrackerCalendar
-              year={viewYear}
-              monthIndex={viewMonth}
-              todayKey={todayKey}
-              selectedDateKey={selectedDateKey}
-              getDaySummary={getFilteredDaySummary}
-              onSelectDate={handleSelectDate}
-              onPrevMonth={handlePrevMonth}
-              onNextMonth={handleNextMonth}
-              onJumpToToday={handleJumpToToday}
-            />
-          </div>
-
           {/* Selected Day Checklist Card */}
           <section
             className="lg:col-span-5 bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col"
-            aria-label="Selected day routine checklist"
+            aria-label="Daily-Do checklist"
           >
             {/* Checklist Header */}
             <div className="flex items-start justify-between gap-2 mb-3">
@@ -519,54 +498,44 @@ export const DailyTrackerView: React.FC = () => {
 
             {/* Future Date Read-Only Notice */}
             {isSelectedFuture && (
-              <div className="mb-4 p-3 rounded-xl bg-[#F4F3EE] border border-dashed border-[#d6d4cb] flex items-center justify-between gap-2">
+              <div className="mb-4 p-2.5 px-3 rounded-xl bg-[#F4F3EE] border border-dashed border-[#d6d4cb] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Lock className="w-3.5 h-3.5 text-[#5C6861] shrink-0" />
-                  <span className="text-xs text-[#5C6861]">
-                    Future date · Read-only preview
-                  </span>
+                  <span className="text-xs text-[#5C6861]">Future · Read-only</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleJumpToToday}
                   className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#2D4739] text-[#FBFBF9] hover:bg-[#23392D] transition-colors shrink-0 cursor-pointer"
                 >
-                  Go to Today
+                  Today
                 </button>
               </div>
             )}
 
             {/* Task List (Grouped collapsible sections or flat list) */}
             {isLoading ? (
-              <div className="py-12 flex items-center justify-center text-[#5C6861] gap-2 text-xs">
+              <div className="py-10 flex items-center justify-center text-[#5C6861] gap-2 text-xs">
                 <Loader2 className="w-4 h-4 animate-spin text-[#2D4739]" />
-                Loading routines...
+                Loading...
               </div>
             ) : dayTasks.length === 0 ? (
-              <div className="py-10 px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
-                <CalendarCheck className="w-7 h-7 text-[#8A968F] mx-auto mb-2" />
-                <p className="text-sm font-medium text-[#19221C]">
+              <div className="py-8 px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
+                <p className="text-xs font-medium text-[#5C6861]">
                   {searchQuery
-                    ? 'No matching routines'
+                    ? 'No matching tasks'
                     : activeGroupName
-                      ? `No routines in "${activeGroupName}"`
-                      : isSelectedFuture
-                        ? 'Nothing scheduled for this day yet'
-                        : 'No routines for this day'}
-                </p>
-                <p className="text-xs text-[#5C6861] mt-1 max-w-[240px] mx-auto">
-                  {isSelectedFuture
-                    ? 'Recurring routines added on Today will automatically appear here.'
-                    : 'Add an everyday routine or a task for this date to start building your green calendar.'}
+                      ? `No tasks in "${activeGroupName}"`
+                      : 'No tasks for this day'}
                 </p>
                 {!isSelectedFuture && !searchQuery && (
                   <button
                     type="button"
                     onClick={handleOpenCreate}
-                    className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors cursor-pointer"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D4739] hover:bg-[#23392D] text-[#FBFBF9] text-xs font-medium transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Add Routine
+                    Add Task
                   </button>
                 )}
               </div>
@@ -640,10 +609,25 @@ export const DailyTrackerView: React.FC = () => {
                 className="mt-3 w-full py-2.5 px-3 rounded-xl border border-dashed border-[#d5d4cb] hover:border-[#2D4739] hover:bg-[#E8EFE8]/50 text-xs font-medium text-[#5C6861] hover:text-[#23392D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add routine or task
+                Add task
               </button>
             )}
           </section>
+
+          {/* Monthly Heatmap Calendar */}
+          <div className="lg:col-span-7">
+            <TrackerCalendar
+              year={viewYear}
+              monthIndex={viewMonth}
+              todayKey={todayKey}
+              selectedDateKey={selectedDateKey}
+              getDaySummary={getFilteredDaySummary}
+              onSelectDate={handleSelectDate}
+              onPrevMonth={handlePrevMonth}
+              onNextMonth={handleNextMonth}
+              onJumpToToday={handleJumpToToday}
+            />
+          </div>
         </div>
       </div>
 

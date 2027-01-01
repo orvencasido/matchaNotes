@@ -1,5 +1,5 @@
 import React from 'react'
-import { FileText, CheckSquare, CalendarCheck, GraduationCap, Image as ImageIcon, Shield } from 'lucide-react'
+import { FileText, /* CheckSquare, */ CalendarCheck, GraduationCap, Image as ImageIcon, Shield } from 'lucide-react'
 import { useUI } from '@/hooks/useUI'
 import type { NavView } from '@/types/navigation'
 
@@ -11,8 +11,8 @@ interface MobileNavItem {
 
 const MOBILE_ITEMS: MobileNavItem[] = [
   { id: 'notes', label: 'Notes', icon: FileText },
-  { id: 'todos', label: 'To-Dos', icon: CheckSquare },
-  { id: 'tracker', label: 'Tracker', icon: CalendarCheck },
+  // { id: 'todos', label: 'To-Dos', icon: CheckSquare },
+  { id: 'tracker', label: 'Daily-Do', icon: CalendarCheck },
   { id: 'courses', label: 'Courses', icon: GraduationCap },
   { id: 'media', label: 'Media', icon: ImageIcon },
   { id: 'vault', label: 'Vault', icon: Shield },
