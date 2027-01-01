@@ -4,7 +4,13 @@ import {
   removeSyncQueueItem,
   type SyncEntity,
 } from '@/lib/offlineDb'
-import type { DailyTaskInsert, DailyTaskLogInsert, NoteInsert, VaultItemInsert } from '@/types'
+import type {
+  DailyTaskGroupInsert,
+  DailyTaskInsert,
+  DailyTaskLogInsert,
+  NoteInsert,
+  VaultItemInsert,
+} from '@/types'
 
 let activeFlushPromise: Promise<boolean> | null = null
 
@@ -48,12 +54,14 @@ export async function flushSyncQueue(
 
     try {
       const rawItems = await getSyncQueue(userId, entity)
-      // Ensure daily_tasks upserts run before daily_task_logs upserts (FK dependency)
+      // Ensure FK-safe ordering: groups upsert -> tasks upsert -> logs -> tasks delete -> groups delete
       const items = [...rawItems].sort((a, b) => {
         const rank = (e: SyncEntity, op: string) => {
+          if (e === 'daily_task_groups' && op === 'upsert') return -1
           if (e === 'daily_tasks' && op === 'upsert') return 0
           if (e === 'daily_task_logs') return 1
           if (e === 'daily_tasks' && op === 'delete') return 2
+          if (e === 'daily_task_groups' && op === 'delete') return 3
           return 1
         }
         const diff = rank(a.entity, a.operation) - rank(b.entity, b.operation)
@@ -97,6 +105,25 @@ export async function flushSyncQueue(
               } as VaultItemInsert
               const { error } = await supabase
                 .from('vault_items')
+                .upsert(row, { onConflict: 'id' })
+              if (error) throw error
+            }
+          } else if (item.entity === 'daily_task_groups') {
+            if (item.operation === 'delete') {
+              const { error } = await supabase
+                .from('daily_task_groups')
+                .delete()
+                .eq('id', item.recordId)
+                .eq('user_id', userId)
+              if (error) throw error
+            } else if (item.operation === 'upsert' && item.payload) {
+              const row = {
+                ...item.payload,
+                id: item.recordId,
+                user_id: userId,
+              } as DailyTaskGroupInsert
+              const { error } = await supabase
+                .from('daily_task_groups')
                 .upsert(row, { onConflict: 'id' })
               if (error) throw error
             }

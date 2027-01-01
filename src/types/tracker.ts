@@ -1,8 +1,18 @@
 export type TrackerScheduleType = 'daily' | 'weekdays' | 'dates' | 'single'
 
+export interface DailyTaskGroup {
+  id: string
+  user_id: string
+  name: string
+  sort_order: number | null
+  created_at: string
+  updated_at: string
+}
+
 export interface DailyTask {
   id: string
   user_id: string
+  group_id: string | null
   title: string
   notes: string
   schedule_type: TrackerScheduleType
@@ -29,11 +39,14 @@ export interface DailyTaskLog {
 export interface DailyTaskInput {
   title: string
   notes?: string
+  group_id?: string | null
   schedule_type: TrackerScheduleType
   days_of_week?: number[]
   specific_dates?: string[]
   effective_from?: string
 }
+
+export type GroupFilterValue = 'all' | 'ungrouped' | string
 
 export interface DaySummary {
   dateKey: string

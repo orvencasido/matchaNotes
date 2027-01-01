@@ -18,6 +18,10 @@ export type NoteAttachment = Tables<'note_attachments'>
 export type NoteAttachmentInsert = TablesInsert<'note_attachments'>
 export type NoteAttachmentUpdate = TablesUpdate<'note_attachments'>
 
+export type DailyTaskGroupRow = Tables<'daily_task_groups'>
+export type DailyTaskGroupInsert = TablesInsert<'daily_task_groups'>
+export type DailyTaskGroupUpdate = TablesUpdate<'daily_task_groups'>
+
 export type DailyTaskRow = Tables<'daily_tasks'>
 export type DailyTaskInsert = TablesInsert<'daily_tasks'>
 export type DailyTaskUpdate = TablesUpdate<'daily_tasks'>

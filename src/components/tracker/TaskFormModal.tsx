@@ -8,6 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Info,
+  Folder,
+  Plus,
 } from 'lucide-react'
 import {
   WEEKDAY_SHORT,
@@ -17,11 +19,14 @@ import {
   parseLocalDateKey,
   taskHasPastHistoryBefore,
 } from '@/lib/trackerUtils'
-import type { DailyTask, DailyTaskInput, TrackerScheduleType } from '@/types'
+import type { DailyTask, DailyTaskGroup, DailyTaskInput, TrackerScheduleType } from '@/types'
 
 interface TaskFormModalProps {
   activeDateKey: string
   editingTask: DailyTask | null
+  groups: DailyTaskGroup[]
+  defaultGroupId?: string | null
+  onCreateGroup: (name: string) => Promise<DailyTaskGroup | null>
   onClose: () => void
   onSubmit: (input: DailyTaskInput) => Promise<void>
 }
@@ -41,6 +46,9 @@ const SCHEDULE_OPTIONS: Array<{
 export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   activeDateKey,
   editingTask,
+  groups,
+  defaultGroupId = null,
+  onCreateGroup,
   onClose,
   onSubmit,
 }) => {
@@ -48,6 +56,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
   const [title, setTitle] = useState(editingTask?.title ?? '')
   const [notes, setNotes] = useState(editingTask?.notes ?? '')
+  const [groupId, setGroupId] = useState<string | null>(
+    editingTask ? editingTask.group_id : defaultGroupId
+  )
+  const [isAddingGroup, setIsAddingGroup] = useState(false)
+  const [newGroupName, setNewGroupName] = useState('')
   const [scheduleType, setScheduleType] = useState<TrackerScheduleType>(
     editingTask?.schedule_type ?? 'daily'
   )
@@ -73,6 +86,17 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     if (!editingTask) return false
     return taskHasPastHistoryBefore(editingTask, activeDateKey)
   }, [editingTask, activeDateKey])
+
+  const handleQuickCreateGroup = async () => {
+    const trimmed = newGroupName.trim()
+    if (!trimmed) return
+    const created = await onCreateGroup(trimmed)
+    if (created) {
+      setGroupId(created.id)
+      setNewGroupName('')
+      setIsAddingGroup(false)
+    }
+  }
 
   const toggleWeekday = (dow: number) => {
     setDaysOfWeek((prev) =>
@@ -135,9 +159,17 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
     setIsSubmitting(true)
     try {
+      let resolvedGroupId = groupId
+      // If user typed a new group name inline and hit submit directly, create it automatically
+      if (isAddingGroup && newGroupName.trim()) {
+        const created = await onCreateGroup(newGroupName.trim())
+        if (created) resolvedGroupId = created.id
+      }
+
       await onSubmit({
         title: trimmed,
         notes: notes.trim(),
+        group_id: resolvedGroupId,
         schedule_type: scheduleType,
         days_of_week: scheduleType === 'weekdays' ? daysOfWeek : [],
         specific_dates: scheduleType === 'dates' ? specificDates : [],
@@ -224,6 +256,95 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
               placeholder="e.g., Right after waking up"
               className="w-full px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
             />
+          </div>
+
+          {/* Group Selector + Inline Create */}
+          <div>
+            <span className="block text-xs font-medium text-[#19221C] mb-1.5">
+              Group <span className="text-[#8A968F] font-normal">(optional)</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setGroupId(null)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  groupId === null
+                    ? 'bg-[#2D4739] text-[#FBFBF9] border-[#2D4739]'
+                    : 'bg-[#F4F3EE] text-[#5C6861] border-[#E4E3DC] hover:bg-[#ECEAE3]'
+                }`}
+              >
+                Ungrouped
+              </button>
+
+              {groups.map((g) => {
+                const selected = groupId === g.id
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setGroupId(g.id)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#2D4739] text-[#FBFBF9] border-[#2D4739]'
+                        : 'bg-[#F4F3EE] text-[#5C6861] border-[#E4E3DC] hover:bg-[#ECEAE3]'
+                    }`}
+                  >
+                    <Folder className="w-3 h-3" />
+                    {g.name}
+                  </button>
+                )
+              })}
+
+              {!isAddingGroup && (
+                <button
+                  type="button"
+                  onClick={() => setIsAddingGroup(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-dashed border-[#c5c4bc] text-[#4E6E58] hover:border-[#2D4739] hover:bg-[#E8EFE8]/50 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  New group
+                </button>
+              )}
+            </div>
+
+            {isAddingGroup && (
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={newGroupName}
+                  onChange={(e) => setNewGroupName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void handleQuickCreateGroup()
+                    } else if (e.key === 'Escape') {
+                      setIsAddingGroup(false)
+                      setNewGroupName('')
+                    }
+                  }}
+                  placeholder="e.g., Life Improvement, Daily Dev, Exercises"
+                  className="flex-1 px-3 py-1.5 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#2D4739]/60 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleQuickCreateGroup}
+                  disabled={!newGroupName.trim()}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#2D4739] text-[#FBFBF9] text-xs font-medium disabled:opacity-50 cursor-pointer"
+                >
+                  Add
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddingGroup(false)
+                    setNewGroupName('')
+                  }}
+                  className="px-2 py-1.5 rounded-lg bg-[#ECEAE3] text-[#5C6861] text-xs font-medium cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Schedule Type Selector */}

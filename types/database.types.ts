@@ -77,6 +77,33 @@ export type Database = {
           },
         ]
       }
+      daily_task_groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort_order: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_tasks: {
         Row: {
           created_at: string
@@ -84,6 +111,7 @@ export type Database = {
           effective_from: string
           effective_until: string | null
           excluded_dates: string[]
+          group_id: string | null
           id: string
           notes: string
           schedule_type: string
@@ -99,6 +127,7 @@ export type Database = {
           effective_from?: string
           effective_until?: string | null
           excluded_dates?: string[]
+          group_id?: string | null
           id?: string
           notes?: string
           schedule_type?: string
@@ -114,6 +143,7 @@ export type Database = {
           effective_from?: string
           effective_until?: string | null
           excluded_dates?: string[]
+          group_id?: string | null
           id?: string
           notes?: string
           schedule_type?: string
@@ -123,7 +153,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "daily_tasks_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "daily_task_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       note_attachments: {
         Row: {
