@@ -166,11 +166,11 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
 
   return (
     <div
-      className="w-full max-w-lg bg-[#FBFBF9] rounded-2xl border border-[#E4E3DC] shadow-xl overflow-hidden flex flex-col max-h-[90vh] animate-fadeIn"
+      className="w-full max-w-lg bg-[#FBFBF9] rounded-2xl border border-[#E4E3DC] shadow-xl overflow-hidden flex flex-col max-h-[82dvh] sm:max-h-[86dvh] animate-fadeIn"
       onClick={(e) => e.stopPropagation()}
     >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E3DC] bg-[#F4F3EE]/50">
+        <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#E4E3DC] bg-[#F4F3EE]/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#E8EFE8] text-[#2D4739] flex items-center justify-center">
               <Shield className="w-4 h-4" />
@@ -193,8 +193,9 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-4 text-xs">
+        {/* Form with scrollable body and pinned footer */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
+          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 sm:p-6 space-y-4">
           {validationError && (
             <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
               {validationError}
@@ -465,9 +466,10 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
               className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs resize-none"
             />
           </div>
+          </div>
 
-          {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
+          {/* Pinned Footer Actions */}
+          <div className="shrink-0 px-5 sm:px-6 py-3.5 border-t border-[#E4E3DC] bg-[#FBFBF9] flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
@@ -501,7 +503,7 @@ export const VaultItemModal: React.FC<VaultItemModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/30 backdrop-blur-xs"
       onClick={onClose}
     >
       <VaultItemModalContent

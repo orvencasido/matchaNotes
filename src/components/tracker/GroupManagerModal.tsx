@@ -69,7 +69,7 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="group-manager-title"
@@ -77,9 +77,9 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full sm:max-w-md bg-[#FBFBF9] border border-[#E4E3DC] rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div className="w-full max-w-md bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl shadow-xl overflow-hidden max-h-[80dvh] sm:max-h-[85dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E4E3DC]">
+        <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-[#E4E3DC]">
           <h3 id="group-manager-title" className="text-sm font-semibold text-[#19221C]">
             Groups
           </h3>
@@ -94,7 +94,7 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-5 space-y-4 overflow-y-auto momentum-scroll">
+        <div className="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto momentum-scroll">
           {/* Create new group */}
           <form onSubmit={handleCreate} className="flex items-center gap-2">
             <input

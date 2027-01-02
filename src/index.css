@@ -37,12 +37,20 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Prevent mobile Safari font-size zoom */
+  /* Prevent mobile Safari auto-zoom on input focus */
   input,
   button,
   textarea,
   select {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 

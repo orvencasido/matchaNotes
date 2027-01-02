@@ -86,15 +86,15 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#19221C]/40 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-[#19221C]/40 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#FBFBF9] border border-[#E4E3DC] shadow-xl"
+        className="w-full max-w-lg max-h-[82dvh] sm:max-h-[86dvh] overflow-hidden flex flex-col rounded-2xl bg-[#FBFBF9] border border-[#E4E3DC] shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-[#E4E3DC] bg-[#FBFBF9]/95 backdrop-blur-xs">
+        <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-[#E4E3DC] bg-[#FBFBF9]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#E8EFE8] text-[#2D4739] flex items-center justify-center">
               <GraduationCap className="w-4 h-4" />
@@ -113,8 +113,9 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        {/* Form with scrollable body and pinned footer */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 space-y-4">
           {/* Course Title */}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[#19221C]">
@@ -123,7 +124,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
             <input
               type="text"
               required
-              autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Full-Stack TypeScript & System Design"
@@ -279,9 +279,10 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
               />
             </div>
           )}
+          </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E4E3DC]">
+          {/* Pinned Footer Actions */}
+          <div className="shrink-0 flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[#E4E3DC] bg-[#FBFBF9]">
             <button
               type="button"
               onClick={onClose}

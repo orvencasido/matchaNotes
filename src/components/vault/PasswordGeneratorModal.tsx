@@ -63,15 +63,15 @@ export const PasswordGeneratorModal: React.FC<PasswordGeneratorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/30 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FBFBF9] rounded-2xl border border-[#E4E3DC] shadow-xl overflow-hidden flex flex-col animate-fadeIn"
+        className="w-full max-w-md max-h-[82dvh] sm:max-h-[86dvh] bg-[#FBFBF9] rounded-2xl border border-[#E4E3DC] shadow-xl overflow-hidden flex flex-col animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E3DC] bg-[#F4F3EE]/50">
+        <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#E4E3DC] bg-[#F4F3EE]/50">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-[#E8EFE8] text-[#2D4739] flex items-center justify-center">
               <Shield className="w-4 h-4" />
@@ -95,7 +95,7 @@ export const PasswordGeneratorModal: React.FC<PasswordGeneratorModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-5 text-xs">
+        <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 sm:p-6 space-y-5 text-xs">
           {/* Password Display & Copy */}
           <div className="p-3.5 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] flex items-center justify-between gap-2">
             <div className="font-mono text-sm font-medium text-[#19221C] tracking-wider break-all select-all">

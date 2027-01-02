@@ -183,7 +183,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-modal-title"
@@ -191,9 +191,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full sm:max-w-md bg-[#FBFBF9] border border-[#E4E3DC] rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="w-full max-w-md bg-[#FBFBF9] border border-[#E4E3DC] rounded-2xl shadow-xl overflow-hidden max-h-[82dvh] sm:max-h-[86dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E4E3DC]">
+        <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-[#E4E3DC]">
           <h3 id="task-modal-title" className="text-sm font-semibold text-[#19221C]">
             {editingTask ? 'Edit Task' : 'New Task'}
           </h3>
@@ -207,8 +207,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto momentum-scroll">
+        {/* Form with scrollable body and pinned footer */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 space-y-4">
           {hasPastHistory && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-[#E8EFE8]/70 border border-[#d2dfd2] text-[11px] text-[#23392D]">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#2D4739]" />
@@ -233,7 +234,6 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 setValidationError(null)
               }}
               placeholder="e.g., Drink 2L water, 20 min workout, Read 10 pages"
-              autoFocus
               className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
             />
           </div>
@@ -484,9 +484,10 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           {validationError && (
             <p className="text-xs text-red-600 font-medium">{validationError}</p>
           )}
+          </div>
 
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2">
+          {/* Pinned Footer Actions */}
+          <div className="shrink-0 flex items-center justify-end gap-2 px-5 py-3.5 border-t border-[#E4E3DC] bg-[#FBFBF9]">
             <button
               type="button"
               onClick={onClose}
@@ -503,7 +504,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 ? 'Saving...'
                 : editingTask
                   ? 'Save Changes'
-                  : 'Add Routine'}
+                  : 'Add Task'}
             </button>
           </div>
         </form>
