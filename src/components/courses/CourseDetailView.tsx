@@ -510,14 +510,12 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
                   type="text"
                   value={newLessonTitle}
                   onChange={(e) => setNewLessonTitle(e.target.value)}
-                  placeholder="Add lesson..."
                   className="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition"
                 />
                 <input
                   type="text"
                   value={newLessonDuration}
                   onChange={(e) => setNewLessonDuration(e.target.value)}
-                  placeholder="20m"
                   className="w-18 px-2.5 py-2 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition hidden sm:block"
                 />
                 <button
@@ -646,7 +644,6 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
                   <textarea
                     value={notes}
                     onChange={(e) => handleNotesChange(e.target.value)}
-                    placeholder="Study notes..."
                     rows={12}
                     className="w-full min-h-[240px] bg-transparent text-sm text-[#19221C] placeholder:text-[#8A968F]/70 border-none outline-none resize-y leading-relaxed font-sans"
                   />

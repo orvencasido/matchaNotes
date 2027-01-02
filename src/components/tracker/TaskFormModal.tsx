@@ -36,13 +36,12 @@ interface TaskFormModalProps {
 const SCHEDULE_OPTIONS: Array<{
   id: TrackerScheduleType
   label: string
-  hint: string
   icon: React.ComponentType<{ className?: string }>
 }> = [
-  { id: 'daily', label: 'Every day', hint: 'Repeats daily', icon: Repeat },
-  { id: 'weekdays', label: 'Weekdays', hint: 'Pick days of week', icon: CalendarDays },
-  { id: 'dates', label: 'Multi-date', hint: 'Pick many dates', icon: CalendarRange },
-  { id: 'single', label: 'Single day', hint: 'Just this day', icon: CalendarIcon },
+  { id: 'daily', label: 'Every day', icon: Repeat },
+  { id: 'weekdays', label: 'Weekdays', icon: CalendarDays },
+  { id: 'dates', label: 'Multi-date', icon: CalendarRange },
+  { id: 'single', label: 'Single day', icon: CalendarIcon },
 ]
 
 export const TaskFormModal: React.FC<TaskFormModalProps> = ({
@@ -227,7 +226,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           {/* Title */}
           <div>
             <label htmlFor="tracker-task-title" className="block text-xs font-medium text-[#19221C] mb-1.5">
-              Routine or task name
+              Task
             </label>
             <input
               id="tracker-task-title"
@@ -237,30 +236,28 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 setTitle(e.target.value)
                 setValidationError(null)
               }}
-              placeholder="e.g., Drink 2L water, 20 min workout, Read 10 pages"
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
             />
           </div>
 
-          {/* Optional Note */}
+          {/* Note */}
           <div>
             <label htmlFor="tracker-task-notes" className="block text-xs font-medium text-[#19221C] mb-1.5">
-              Short note <span className="text-[#8A968F] font-normal">(optional)</span>
+              Note
             </label>
             <input
               id="tracker-task-notes"
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g., Right after waking up"
-              className="w-full px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
+              className="w-full px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
             />
           </div>
 
           {/* Group Selector + Inline Create */}
           <div>
             <span className="block text-xs font-medium text-[#19221C] mb-1.5">
-              Group <span className="text-[#8A968F] font-normal">(optional)</span>
+              Group
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -321,8 +318,8 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                       setNewGroupName('')
                     }
                   }}
-                  placeholder="e.g., Life Improvement, Daily Dev, Exercises"
-                  className="flex-1 px-3 py-1.5 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#2D4739]/60 outline-none"
+                  aria-label="New group name"
+                  className="flex-1 px-3 py-1.5 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] rounded-lg border border-[#2D4739]/60 outline-none"
                 />
                 <button
                   type="button"
@@ -370,10 +367,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                     }`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#2D4739]' : 'text-[#5C6861]'}`} />
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold leading-tight truncate">{opt.label}</div>
-                      <div className="text-[10px] opacity-80 truncate">{opt.hint}</div>
-                    </div>
+                    <span className="text-xs font-semibold leading-tight truncate">{opt.label}</span>
                   </button>
                 )
               })}

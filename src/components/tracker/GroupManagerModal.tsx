@@ -105,8 +105,8 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New group name (e.g., Exercises)"
-              className="flex-1 px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
+              aria-label="New group name"
+              className="flex-1 px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 outline-none transition-all"
             />
             <button
               type="submit"
@@ -120,12 +120,8 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
 
           {/* Existing groups list */}
           {groups.length === 0 ? (
-            <div className="py-8 px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
-              <Folder className="w-6 h-6 text-[#8A968F] mx-auto mb-2" />
-              <p className="text-xs font-medium text-[#19221C]">No groups yet</p>
-              <p className="text-[11px] text-[#5C6861] mt-1">
-                Create groups above or directly while adding a routine.
-              </p>
+            <div className="py-6 px-4 text-center rounded-xl bg-[#F4F3EE]/60 border border-dashed border-[#E4E3DC]">
+              <p className="text-xs font-medium text-[#5C6861]">No groups</p>
             </div>
           ) : (
             <ul className="space-y-2">
@@ -237,11 +233,6 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
             </ul>
           )}
 
-          {groups.length > 0 && (
-            <p className="text-[11px] text-[#8A968F]">
-              Deleting a group moves its routines to <strong>Ungrouped</strong> without losing any completion history.
-            </p>
-          )}
         </div>
       </div>
     </div>,

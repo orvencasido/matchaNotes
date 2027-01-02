@@ -130,7 +130,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Full-Stack TypeScript & System Design"
               className="w-full px-3.5 py-2.5 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/25 outline-none transition"
             />
           </div>
@@ -146,7 +145,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://udemy.com/course/... or YouTube playlist URL"
                 className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/25 outline-none transition"
               />
             </div>
@@ -161,7 +159,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
               type="text"
               value={platform}
               onChange={(e) => setPlatform(e.target.value)}
-              placeholder="Udemy, Coursera, YouTube..."
               className="w-full px-3.5 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/25 outline-none transition"
             />
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -248,7 +245,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
                 type="text"
                 value={instructor}
                 onChange={(e) => setInstructor(e.target.value)}
-                placeholder="Optional"
                 className="w-full px-3 py-2 text-sm bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none transition"
               />
             </div>
@@ -278,7 +274,6 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
                 rows={3}
                 value={syllabusText}
                 onChange={(e) => setSyllabusText(e.target.value)}
-                placeholder={'Module 1: Foundations\nModule 2: State & Architecture\nModule 3: Capstone Project'}
                 className="w-full px-3.5 py-2.5 text-xs bg-[#F4F3EE] focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] outline-none resize-none leading-relaxed transition"
               />
             </div>

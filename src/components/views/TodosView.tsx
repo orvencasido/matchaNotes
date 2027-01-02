@@ -317,7 +317,6 @@ export const TodosView: React.FC = () => {
             type="text"
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
-            placeholder="Add a task"
             className="flex-1 bg-transparent text-sm text-[#19221C] placeholder:text-[#8A968F] outline-none"
           />
           <button

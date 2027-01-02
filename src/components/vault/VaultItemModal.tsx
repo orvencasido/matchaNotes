@@ -177,14 +177,9 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
             <div className="w-8 h-8 rounded-xl bg-[#E8EFE8] text-[#2D4739] flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#19221C]">
-                {isEditing ? 'Edit Vault Item' : 'New Encrypted Item'}
-              </h2>
-              <p className="text-[11px] text-[#5C6861]">
-                AES-GCM-256 client-side encrypted record
-              </p>
-            </div>
+            <h2 className="text-sm font-semibold text-[#19221C]">
+              {isEditing ? 'Edit Vault Item' : 'New Encrypted Item'}
+            </h2>
           </div>
           <button
             type="button"
@@ -240,7 +235,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={category === 'Cards' ? 'e.g. Chase Sapphire Reserve' : 'e.g. GitHub Account'}
               className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
             />
           </div>
@@ -269,7 +263,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                 type="text"
                 value={group}
                 onChange={(e) => setGroup(e.target.value)}
-                placeholder="e.g. Banking, Work, Social, Personal..."
                 className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
               />
             </div>
@@ -313,7 +306,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="user@example.com or handle"
                     className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                   />
                 </div>
@@ -340,7 +332,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
                     className="w-full pl-9 pr-10 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] font-mono focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                   />
                   <button
@@ -370,7 +361,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                     type="text"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://github.com/login"
                     className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                   />
                 </div>
@@ -389,7 +379,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                   type="text"
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value)}
-                  placeholder="e.g. JANE DOE"
                   className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs uppercase"
                 />
               </div>
@@ -402,7 +391,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                   type="text"
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
-                  placeholder="4000 1234 5678 9010"
                   className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] font-mono focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                 />
               </div>
@@ -416,7 +404,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                     type="text"
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
-                    placeholder="08/29"
                     maxLength={5}
                     className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] font-mono focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                   />
@@ -430,7 +417,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
                       type={showCvv ? 'text' : 'password'}
                       value={cvv}
                       onChange={(e) => setCvv(e.target.value)}
-                      placeholder="123"
                       maxLength={4}
                       className="w-full px-3.5 py-2 pr-9 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] font-mono focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs"
                     />
@@ -460,11 +446,6 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
               rows={category === 'Notes' ? 6 : 3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={
-                category === 'Notes'
-                  ? 'Paste recovery seeds, private keys, or confidential notes here...'
-                  : 'Optional secondary notes, backup codes, or PIN...'
-              }
               className="w-full px-3.5 py-2 rounded-xl bg-[#F4F3EE] border border-[#E4E3DC] text-[#19221C] placeholder-[#8A968F] focus:outline-none focus:border-[#2D4739] focus:bg-[#FBFBF9] transition-all text-xs resize-none"
             />
           </div>

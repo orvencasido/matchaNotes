@@ -419,7 +419,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           type="text"
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder="Untitled Note"
           className="w-full text-xl sm:text-2xl font-bold text-[#19221C] placeholder:text-[#8A968F]/60 bg-transparent border-none outline-none tracking-tight"
         />
 
@@ -455,7 +454,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                 }
               }}
               onBlur={handleAddTag}
-              placeholder="add tag..."
               className="w-16 sm:w-20 bg-transparent outline-none text-[11px] text-[#19221C] placeholder:text-[#8A968F]"
             />
           </div>
@@ -564,7 +562,6 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
               value={content}
               onChange={(e) => handleContentChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Write..."
               rows={20}
               className="w-full min-h-[50vh] bg-transparent text-sm sm:text-[15px] text-[#19221C] placeholder:text-[#8A968F]/60 border-none outline-none resize-none leading-relaxed font-sans"
             />

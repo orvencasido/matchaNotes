@@ -111,8 +111,8 @@ export const Header: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search ${getViewTitle(activeView).toLowerCase()}...`}
-              className="w-full pl-9 pr-9 py-2.5 text-sm bg-[#F4F3EE] text-[#19221C] placeholder:text-[#8A968F] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:bg-[#FBFBF9] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
+              aria-label="Search"
+              className="w-full pl-9 pr-9 py-2.5 text-sm bg-[#F4F3EE] text-[#19221C] rounded-xl border border-[#E4E3DC] focus:border-[#2D4739] focus:bg-[#FBFBF9] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
             />
             {searchQuery && (
               <button
@@ -169,8 +169,8 @@ export const Header: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search ${getViewTitle(activeView).toLowerCase()}...`}
-                  className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-[#F4F3EE] hover:bg-[#ECEAE3]/70 focus:bg-[#FBFBF9] text-[#19221C] placeholder:text-[#8A968F] rounded-lg border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
+                  aria-label="Search"
+                  className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-[#F4F3EE] hover:bg-[#ECEAE3]/70 focus:bg-[#FBFBF9] text-[#19221C] rounded-lg border border-[#E4E3DC] focus:border-[#2D4739] focus:ring-1 focus:ring-[#2D4739]/30 transition-all outline-none"
                 />
                 {searchQuery ? (
                   <button

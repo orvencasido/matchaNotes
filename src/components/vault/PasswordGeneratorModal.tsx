@@ -80,14 +80,9 @@ export const PasswordGeneratorModal: React.FC<PasswordGeneratorModalProps> = ({
             <div className="w-8 h-8 rounded-xl bg-[#E8EFE8] text-[#2D4739] flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#19221C]">
-                Secure Password Generator
-              </h2>
-              <p className="text-[11px] text-[#5C6861]">
-                Cryptographically random CSPRNG entropy
-              </p>
-            </div>
+            <h2 className="text-sm font-semibold text-[#19221C]">
+              Password Generator
+            </h2>
           </div>
           <button
             type="button"

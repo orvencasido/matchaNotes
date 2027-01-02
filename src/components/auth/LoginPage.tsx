@@ -87,7 +87,6 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="owner@domain.com"
                   autoComplete="email"
                   required
                   disabled={isSubmitting}
@@ -113,7 +112,6 @@ export const LoginPage: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   autoComplete="current-password"
                   required
                   disabled={isSubmitting}
