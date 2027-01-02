@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   Repeat,
@@ -11,6 +12,7 @@ import {
   Folder,
   Plus,
 } from 'lucide-react'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import {
   WEEKDAY_SHORT,
   addDaysToDateKey,
@@ -181,9 +183,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     }
   }
 
-  return (
+  useLockBodyScroll(true)
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] overscroll-none touch-none p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-modal-title"
@@ -209,7 +213,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
         {/* Form with scrollable body and pinned footer */}
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y momentum-scroll p-5 space-y-4">
           {hasPastHistory && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-[#E8EFE8]/70 border border-[#d2dfd2] text-[11px] text-[#23392D]">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#2D4739]" />
@@ -509,6 +513,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

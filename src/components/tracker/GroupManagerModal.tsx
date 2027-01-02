@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Plus, Pencil, Trash2, Check, Folder } from 'lucide-react'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import type { DailyTaskGroup } from '@/types'
 
 interface GroupManagerModalProps {
@@ -67,9 +69,11 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
     }
   }
 
-  return (
+  useLockBodyScroll(true)
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#19221C]/40 backdrop-blur-[2px] overscroll-none touch-none p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="group-manager-title"
@@ -94,7 +98,7 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto momentum-scroll">
+        <div className="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto overscroll-contain touch-pan-y momentum-scroll">
           {/* Create new group */}
           <form onSubmit={handleCreate} className="flex items-center gap-2">
             <input
@@ -240,6 +244,7 @@ export const GroupManagerModal: React.FC<GroupManagerModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

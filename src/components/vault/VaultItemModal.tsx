@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react'
+import { createPortal } from 'react-dom'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import {
   X,
   Eye,
@@ -195,7 +197,7 @@ const VaultItemModalContent: React.FC<VaultItemModalContentProps> = ({
 
         {/* Form with scrollable body and pinned footer */}
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
-          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 sm:p-6 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y momentum-scroll p-5 sm:p-6 space-y-4">
           {validationError && (
             <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
               {validationError}
@@ -499,11 +501,13 @@ export const VaultItemModal: React.FC<VaultItemModalProps> = ({
   isLoading = false,
   existingGroups,
 }) => {
+  useLockBodyScroll(isOpen)
+
   if (!isOpen) return null
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/30 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/30 backdrop-blur-xs overscroll-none touch-none"
       onClick={onClose}
     >
       <VaultItemModalContent
@@ -514,6 +518,7 @@ export const VaultItemModal: React.FC<VaultItemModalProps> = ({
         isLoading={isLoading}
         existingGroups={existingGroups}
       />
-    </div>
+    </div>,
+    document.body
   )
 }

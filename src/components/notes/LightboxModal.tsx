@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Download, Copy, Trash2, Check, ExternalLink } from 'lucide-react'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 
 interface LightboxModalProps {
   isOpen: boolean
@@ -20,6 +22,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  useLockBodyScroll(isOpen && Boolean(imageUrl))
 
   // Close on Escape key
   useEffect(() => {
@@ -55,11 +59,11 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
     document.body.removeChild(a)
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#19221C]/80 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#19221C]/80 backdrop-blur-sm overscroll-none touch-none animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -173,6 +177,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

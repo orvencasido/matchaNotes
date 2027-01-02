@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Link2, GraduationCap, Calendar, User, BookOpen, Loader2 } from 'lucide-react'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import {
   COURSE_PLATFORMS,
   COURSE_STATUS_LABELS,
@@ -84,9 +86,11 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
     }
   }
 
-  return (
+  useLockBodyScroll(true)
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-[#19221C]/40 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-[#19221C]/40 backdrop-blur-xs overscroll-none touch-none"
       onClick={onClose}
     >
       <div
@@ -115,7 +119,7 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
 
         {/* Form with scrollable body and pinned footer */}
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex-1 min-h-0 overflow-y-auto momentum-scroll p-5 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y momentum-scroll p-5 space-y-4">
           {/* Course Title */}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[#19221C]">
@@ -301,6 +305,7 @@ export const CourseFormModal: React.FC<CourseFormModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
