@@ -25,8 +25,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         {/* Unified Header across all feature pages (hidden in full-screen note/course editors) */}
         {!isNoteFullscreen && <Header />}
 
-        {/* Main Scrollable View Area: Single scroll container with momentum scrolling and safe bottom clearance */}
-        <main className="flex-1 overflow-y-auto overscroll-y-contain momentum-scroll pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0 focus:outline-none">
+        {/* Main Scrollable View Area */}
+        <main className="flex-1 overflow-y-auto overscroll-y-contain momentum-scroll pb-14 lg:pb-0 focus:outline-none">
           {children}
         </main>
       </div>

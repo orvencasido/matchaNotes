@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matchanotes-pwa-v5'
+const CACHE_NAME = 'matchanotes-pwa-v6'
 const PRECACHE_URLS = ['/', '/index.html', '/manifest.json', '/icon.png', '/favicon.png']
 
 /**
